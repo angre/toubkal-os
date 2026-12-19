@@ -1,0 +1,10 @@
+# Minimal bootable desktop components; validate availability in Ubuntu noble.
+live-boot
+live-config-systemd
+linux-image-generic
+systemd-sysv
+xfce4
+lightdm
+network-manager
+locales
+keyboard-configuration

@@ -1,0 +1,31 @@
+name: Mission de développement
+description: Une tâche mesurable, limitée à un périmètre et vérifiable
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Résultat attendu
+      description: Un résultat observable, avec les critères de sortie.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Périmètre
+      description: Chemins autorisés et éléments explicitement hors périmètre.
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Tests et preuves
+      description: Commandes à exécuter et résultats attendus.
+    validations:
+      required: true
+  - type: textarea
+    id: rollback
+    attributes:
+      label: Risques et retour arrière
+      description: Risques connus et manière de revenir à l'état précédent.
+    validations:
+      required: true
