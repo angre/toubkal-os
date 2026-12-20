@@ -1,22 +1,24 @@
 # Toubkal OS (Atlas Edition)
 
-Toubkal OS est un système d'exploitation GNU/Linux open source basé sur Ubuntu 24.04 LTS, optimisé pour les développeurs et professionnels, doté de l'environnement graphique **Xfce Atlas** et de l'installeur graphique **Calamares**.
+**[Français]**  
+Toubkal OS est un système d'exploitation GNU/Linux open source basé sur Ubuntu 24.04 LTS. Porté par des origines marocaines pour l'Afrique tout entière et le monde, Toubkal OS est spécialement conçu pour les développeurs, ingénieurs et professionnels. Il intègre l'environnement graphique **Xfce Atlas**, l'installeur intuitif **Calamares** et un support multilingue complet (Français, Anglais et Arabe).
 
-## Fonctionnalités incluses
-- **Bureau Xfce Atlas** : Léger, moderne, rapide et personnalisé.
-- **Installeur Calamares** : Installation simple, intuitive et rapide sur disque (partitionnement automatique ou manuel).
-- **Outils de développement** : Make, live-build, debootstrap, outils graphiques et utilitaires essentiels.
-- **Démarrage personnalisé** : Thème Plymouth et GRUB aux couleurs de Toubkal OS.
+**[English]**  
+Toubkal OS is an open source GNU/Linux operating system based on Ubuntu 24.04 LTS. Rooted in Morocco for the whole of Africa and beyond, Toubkal OS is engineered for developers, engineers, and professionals. It features the **Xfce Atlas** desktop environment, the intuitive **Calamares** installer, and full multilingual support (French, English, and Arabic).
 
-## Comment construire l'ISO
-1. Cloner le dépôt :
-   ```bash
-   git clone https://github.com/angre/toubkal-os.git
-   cd toubkal-os
-   ```
-2. Configurer et lancer le build live-build :
-   ```bash
-   make setup
-   make build
-   ```
-3. L'ISO finale sera générée dans le répertoire courant. Vous pourrez la flasher sur une clé USB ou l'essayer en machine virtuelle !
+**[العربية]**  
+نظام توبقال (Toubkal OS) هو نظام تشغيل مفتوح المصدر بناءً على توزيعة أوبونتو 24.04. ينبع من جذور مغربية ليخدم إفريقيا بأسرها والعالم، وهو مصمم خصيصاً للمطورين والمهندسين والمهنيين. يضم واجهة سطح المكتب Xfce Atlas، ومثبت Calamares السهل، مع دعم كامل للغات الفرنسية والإنجليزية والعربية.
+
+## Fonctionnalités / Features / الميزات
+- **Bureau Xfce Atlas / Xfce Atlas Desktop / واجهة سطح المكتب** : Léger, moderne, rapide et élégant.
+- **Installeur Calamares / Calamares Installer / مثبت النظام** : Installation simple et rapide sur disque.
+- **Multilingue / Multilingual / تعدد اللغات** : Prise en charge native du Français, de l'Anglais et de l'Arabe.
+- **Outils de développement / Developer Tools / أدوات التطوير** : Make, live-build, debootstrap et outils essentiels.
+
+## Construction de l'ISO / Building the ISO / بناء النظام
+```bash
+git clone https://github.com/angre/toubkal-os.git
+cd toubkal-os
+make setup
+make build
+```
