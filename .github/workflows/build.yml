@@ -24,7 +24,8 @@ jobs:
               --architectures amd64 \
               --binary-images iso \
               --debian-installer false \
-              --apt-recommends false
+              --apt-recommends false \
+              --linux-packages "linux-image-generic"
               
           sudo lb build
 
