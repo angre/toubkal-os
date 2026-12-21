@@ -23,7 +23,6 @@ jobs:
               --distribution noble \
               --architectures amd64 \
               --binary-images iso \
-              --bootloaders grub-efi,grub-pc \
               --debian-installer false
               
           sudo lb build
