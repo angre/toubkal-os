@@ -23,7 +23,8 @@ jobs:
               --distribution noble \
               --architectures amd64 \
               --binary-images iso \
-              --debian-installer false
+              --debian-installer false \
+              --apt-recommends false
               
           sudo lb build
 
