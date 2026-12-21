@@ -4,7 +4,7 @@ all: setup build
 
 setup:
 	@echo "Setting up live-build configuration..."
-	lb config
+	lb config --distribution noble --architectures amd64 --binary-images iso --bootloaders grub-efi,grub-pc
 
 build:
 	@echo "Building Toubkal OS ISO..."
