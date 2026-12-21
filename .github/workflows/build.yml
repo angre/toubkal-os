@@ -12,15 +12,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Build ISO with Live-Build
         run: |
+          set -ex
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin
-
-      - name: Build ISO
-        run: |
-          make setup
-          make build
+          
+          sudo lb clean --purge || true
+          sudo lb config \
+              --distribution noble \
+              --architectures amd64 \
+              --binary-images iso \
+              --bootloaders grub-efi,grub-pc \
+              --debian-installer false
+              
+          sudo lb build
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
