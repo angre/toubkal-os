@@ -23,8 +23,10 @@ jobs:
               --distribution noble \
               --architectures amd64 \
               --binary-images iso \
-              --debian-installer false
-              
+              --debian-installer false \
+              --bootloader grub-efi \
+              --syslinux none
+          
           sudo lb build
 
       - name: Upload ISO Artifact
