@@ -25,12 +25,18 @@ jobs:
               --binary-images iso \
               --debian-installer false \
               --bootloader grub-efi \
-              --syslinux none
+              --syslinux none \
+              --iso-volume "Toubkal OS" \
+              --iso-application "Toubkal OS"
           
           sudo lb build
+
+      - name: Rename ISO Artifact
+        run: |
+          mv *.iso Toubkal-OS.iso
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: toubkal-os-iso
-          path: "*.iso"
+          name: Toubkal-OS
+          path: "Toubkal-OS.iso"
