@@ -18,6 +18,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin syslinux-utils
           
+          # Ensure isohybrid is in PATH or available
+          which isohybrid || find / -name isohybrid 2>/dev/null
+          
           sudo lb clean --purge || true
           sudo lb config \
               --distribution noble \
