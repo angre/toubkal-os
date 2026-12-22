@@ -22,9 +22,9 @@ jobs:
           sudo lb config \
               --distribution noble \
               --architectures amd64 \
-              --binary-images iso \
+              --binary-images iso-hybrid \
               --debian-installer false \
-              --bootloader grub-efi \
+              --bootloader grub-efi,grub-pc \
               --syslinux none \
               --iso-volume "Toubkal OS" \
               --iso-application "Toubkal OS"
