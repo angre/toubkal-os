@@ -16,7 +16,7 @@ jobs:
         run: |
           set -ex
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin syslinux-utils
           
           sudo lb clean --purge || true
           sudo lb config \
