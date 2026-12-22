@@ -25,7 +25,8 @@ jobs:
               --binary-images iso \
               --debian-installer false \
               --apt-recommends false \
-              --linux-packages "linux-image-generic"
+              --linux-packages "linux-image-generic" \
+              --bootloader grub-efi
               
           sudo lb build
 
