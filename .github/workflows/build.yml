@@ -23,10 +23,7 @@ jobs:
               --distribution noble \
               --architectures amd64 \
               --binary-images iso \
-              --debian-installer false \
-              --apt-recommends false \
-              --linux-packages "linux-image-generic" \
-              --bootloader grub-efi
+              --debian-installer false
               
           sudo lb build
 
