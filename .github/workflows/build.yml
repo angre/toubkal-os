@@ -18,10 +18,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin syslinux-utils
           
-          # Explicitly export PATH or find isohybrid
-          export PATH=$PATH:/usr/sbin:/usr/bin:/sbin:/bin
-          which isohybrid || find / -name isohybrid 2>/dev/null
-          
           sudo lb clean --purge || true
           sudo lb config \
               --distribution noble \
@@ -29,8 +25,9 @@ jobs:
               --binary-images iso \
               --debian-installer false \
               --bootloader grub-efi \
-              --iso-volume "Toubkal OS" \
-              --iso-application "Toubkal OS"
+              --iso-volume "ToubkalOS" \
+              --iso-application "ToubkalOS" \
+              --arrv "Toubkal OS Live"
           
           sudo lb build
 
