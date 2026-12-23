@@ -28,7 +28,12 @@ jobs:
               --iso-volume "ToubkalOS" \
               --iso-application "ToubkalOS"
           
-          sudo lb build
+          sudo lb build || (sudo cat /var/log/syslog /root/lb.log /home/runner/work/toubkal-os/toubkal-os/*.log 2>/dev/null || true; exit 1)
+
+      - name: List ISO files
+        run: |
+          ls -la
+          ls -la *.iso || true
 
       - name: Rename ISO Artifact
         run: |
