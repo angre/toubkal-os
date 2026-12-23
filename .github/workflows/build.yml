@@ -22,22 +22,18 @@ jobs:
           sudo lb config \
               --distribution noble \
               --architectures amd64 \
-              --binary-images iso \
+              --binary-images iso-hybrid \
               --debian-installer false \
-              --bootloader grub-efi \
+              --bootloader grub-efi,grub-pc \
               --iso-volume "ToubkalOS" \
               --iso-application "ToubkalOS"
           
           sudo lb build
 
-      - name: List ISO files
-        run: |
-          ls -la
-          ls -la *.iso || true
-
       - name: Rename ISO Artifact
         run: |
-          mv *.iso Toubkal-OS.iso
+          find . -name "*.iso" -exec mv {} Toubkal-OS.iso \;
+          ls -la Toubkal-OS.iso
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
