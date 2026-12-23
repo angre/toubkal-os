@@ -22,13 +22,13 @@ jobs:
           sudo lb config \
               --distribution noble \
               --architectures amd64 \
-              --binary-images iso-hybrid \
+              --binary-images iso \
               --debian-installer false \
-              --bootloader grub-efi,grub-pc \
+              --bootloader grub-efi \
               --iso-volume "ToubkalOS" \
               --iso-application "ToubkalOS"
           
-          sudo lb build || (sudo cat /var/log/syslog /root/lb.log /home/runner/work/toubkal-os/toubkal-os/*.log 2>/dev/null || true; exit 1)
+          sudo lb build
 
       - name: List ISO files
         run: |
