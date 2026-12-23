@@ -25,7 +25,6 @@ jobs:
               --binary-images iso-hybrid \
               --debian-installer false \
               --bootloader grub-efi,grub-pc \
-              --syslinux-live enable \
               --iso-volume "ToubkalOS" \
               --iso-application "ToubkalOS"
           
