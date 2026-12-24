@@ -29,13 +29,13 @@ jobs:
               --iso-application "ToubkalOS"
           
           sudo lb build || true
-          sudo find / -name "*.iso" 2>/dev/null || true
+          pwd && ls -la && ls -la binary/ || true
 
       - name: Prepare ISO for Rufus & Legacy/UEFI
         run: |
-          sudo find / -name "*.iso" -not -path "*/.*" -exec cp -v {} ./Toubkal-OS.iso \; || true
-          sudo chown -R runner:runner Toubkal-OS.iso || true
-          ls -la Toubkal-OS.iso
+          find . -name "*.iso" -o -name "live-image-amd64.hybrid.iso"
+          sudo find . -name "*.iso" -exec cp -v {} ./Toubkal-OS.iso \; || true
+          ls -la Toubkal-OS.iso || true
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
