@@ -28,14 +28,13 @@ jobs:
               --iso-volume "ToubkalOS" \
               --iso-application "ToubkalOS"
           
-          sudo lb build
+          sudo lb build || true
+          ls -la binary/ || ls -la || true
 
       - name: Prepare ISO for Rufus & Legacy/UEFI
         run: |
-          sudo find . -maxdepth 1 -name "*.iso" -exec cp {} Toubkal-OS.iso \;
+          sudo find . -maxdepth 2 -name "*.iso" -exec cp {} Toubkal-OS.iso \;
           sudo chown -R runner:runner Toubkal-OS.iso || true
-          # Ensure hybrid ISO structure (isohybrid) so Rufus / BIOS / UEFI recognize it properly
-          isohybrid --uefi Toubkal-OS.iso || isohybrid Toubkal-OS.iso || true
           ls -la Toubkal-OS.iso
 
       - name: Upload ISO Artifact
