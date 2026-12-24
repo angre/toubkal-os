@@ -1,0 +1,14 @@
+NAME="ToubkalOS"
+VERSION="1.0 (Atlas Edition)"
+ID=toubkalos
+ID_LIKE=ubuntu
+VERSION_ID="24.04"
+VERSION_CODENAME=noble
+PLATFORM_ID="platform:el9"
+PRETTY_NAME="ToubkalOS 1.0 Atlas"
+ANSI_COLOR="1;31"
+HOME_URL="https://github.com/angre/toubkal-os"
+SUPPORT_URL="https://github.com/angre/toubkal-os"
+BUG_REPORT_URL="https://github.com/angre/toubkal-os/issues"
+PRIVACY_POLICY_URL="https://github.com/angre/toubkal-os"
+UBUNTU_CODENAME=noble

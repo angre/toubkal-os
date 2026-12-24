@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+if [ -d /usr/share/plymouth/themes/toubkal-logo ]; then
+    plymouth-set-default-theme toubkal-logo || true
+fi

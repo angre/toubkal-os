@@ -1,1 +1,15 @@
-xfce4 xfce4-goodies lightdm calamares
+xfce4
+xfce4-goodies
+lightdm
+calamares
+firefox
+git
+build-essential
+curl
+wget
+ufw
+network-manager
+locales
+plymouth
+plymouth-themes
+plank
