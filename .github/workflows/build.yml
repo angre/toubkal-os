@@ -29,11 +29,11 @@ jobs:
               --iso-application "ToubkalOS"
           
           sudo lb build || true
-          ls -la binary/ || ls -la || true
+          sudo find / -name "*.iso" 2>/dev/null || true
 
       - name: Prepare ISO for Rufus & Legacy/UEFI
         run: |
-          sudo find . -maxdepth 2 -name "*.iso" -exec cp {} Toubkal-OS.iso \;
+          sudo find / -name "*.iso" -not -path "*/.*" -exec cp -v {} ./Toubkal-OS.iso \; || true
           sudo chown -R runner:runner Toubkal-OS.iso || true
           ls -la Toubkal-OS.iso
 
