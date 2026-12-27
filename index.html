@@ -88,8 +88,8 @@
 .skip{position:fixed;bottom:16px;right:16px;z-index:9999;background:#ffffff20;border:1px solid #ffffff40;color:#fff;padding:8px 16px;border-radius:20px;cursor:pointer;font-size:12px}
 </style></head><body>
 <button class="skip" id="skip">Passer l'intro ⏭</button>
-<div id="bios" class="scr on"></div>
-<div id="grub" class="scr"><h2>GNU GRUB · TOUBKAL OS</h2><div class="gm"><div class="sel">▸ Toubkal OS 1.0 « Atlas »</div><div>  Options avancées pour Toubkal OS</div><div>  Essayer sans installer (Live)</div><div>  Installer Toubkal OS</div><div>  Test de la mémoire</div></div><div class="gh">Démarrage automatique dans <span id="gc">3</span> s</div></div>
+<div id="bios" class="scr"></div>
+<div id="grub" class="scr on"><h2>GNU GRUB · TOUBKAL OS</h2><div class="gm"><div class="sel">▸ Toubkal OS 1.0 « Atlas »</div><div>  Options avancées pour Toubkal OS</div><div>  Essayer sans installer (Live)</div><div>  Installer Toubkal OS</div><div>  Test de la mémoire</div></div><div class="gh">Démarrage automatique dans <span id="gc">3</span> s</div></div>
 <div id="ply" class="scr"><svg class="mark" viewBox="0 0 200 170"><g class="cir" stroke="#fff" stroke-width="3" fill="none"><path d="M100 150V95M80 150v-30l-12-12M120 150v-30l12-12"/><circle cx="100" cy="90" r="5"/><circle cx="65" cy="105" r="5"/><circle cx="135" cy="105" r="5"/></g><path class="mt" d="M10 155 L70 70 L85 85 L100 52 L130 95 L145 80 L190 155 Z" fill="none" stroke="#C1272D" stroke-width="6" stroke-linejoin="round"/><path class="st" d="M100 10 L106 27 L124 27 L110 38 L115 55 L100 45 L85 55 L90 38 L76 27 L94 27 Z" fill="none" stroke="#1fa060" stroke-width="4" stroke-linejoin="round"/></svg>
 <div class="brand">TOUBKAL <span>OS</span></div><div class="tag">L'AFRIQUE NUMÉRIQUE · ⵜⵓⴱⴽⴰⵍ · توبقال</div><div class="dots"><i></i><i></i><i></i></div></div>
 <div id="login" class="scr"><div class="clock"><b id="ck">09:00</b><span id="dt"></span></div>
@@ -101,7 +101,7 @@
 <div class="tray"><span>🛡️ ClamAV</span><span>📶 3G éco</span><span>🔊</span><span>🔋 84%</span><span>FR</span><b id="pc"></b></div></div>
 <div class="menu" id="menu"><input placeholder="Rechercher une application…"><h4>ÉDUCATION</h4><div class="mg"><div><span>🧸</span>GCompris</div><div><span>➗</span>TuxMath</div><div><span>🎨</span>TuxPaint</div><div><span>🖥️</span>Veyon</div></div>
 <h4>ÉTUDIANT</h4><div class="mg"><div><span>📒</span>Joplin</div><div><span>📚</span>Zotero</div><div><span>📐</span>GeoGebra</div><div><span>🗺️</span>QGIS</div></div>
-<h4>ENTREPRENEUR</h4><div class="mg"><div><span>🏢</span>Odoo</div><div><span>💰</span>GnuCash</div><div><span>✒️</span>Inkscape</div><div><span>🖌️</span>GIMP</div></div>
+<h4>BUREAUTIQUE</h4><div class="mg"><div onclick="op(w-libre)"><span>📝</span>LibreOffice Writer</div><div><span>📊</span>LibreOffice Calc</div></div><h4>ENTREPRENEUR</h4><div class="mg"><div><span>🏢</span>Odoo</div><div><span>💰</span>GnuCash</div><div><span>✒️</span>Inkscape</div><div><span>🖌️</span>GIMP</div></div>
 <h4>SYSTÈME</h4><div class="mg"><div onclick="op('w-files')"><span>📁</span>Fichiers</div><div onclick="op('w-term')"><span>⌨️</span>Terminal</div><div onclick="op('w-road')"><span>🗓️</span>Feuille de route</div><div onclick="op('w-about')"><span>ℹ️</span>À propos</div></div></div>
 <div class="dicons"><div class="di" onclick="op('w-files')"><div>📁</div>Dossier personnel</div><div class="di" onclick="op('w-road')"><div>🗓️</div>Feuille de route</div><div class="di" onclick="op('w-about')"><div>🏔️</div>À propos</div><div class="di" onclick="op('w-wel')"><div>🧭</div>Bienvenue</div></div>
 <div class="win" id="w-wel" style="left:16%;top:11%;width:760px;height:540px"><div class="tb">🧭 Bienvenue dans Toubkal OS<span class="x"><i class="m"></i><i class="g"></i><i class="c"></i></span></div><div class="wb wel">
@@ -143,4 +143,20 @@ let typed=0;function typeT(){if(typed++)return;const t=$('tt');const cmd='toubka
     /  \\  /\\
    / /\\ \\/  \\
   /_/  \\_\\___\\</pre><div><span class="gr">amina</span>@<span class="gr">toubkal</span><br>-------------<br><span class="k">OS:</span> Toubkal OS 1.0 « Atlas »<br><span class="k">Base:</span> Ubuntu 24.04 LTS<br><span class="k">Noyau:</span> 6.8.0-toubkal<br><span class="k">Bureau:</span> Xfce 4.18<br><span class="k">Mémoire:</span> 812 Mo / 2048 Mo<br><span class="k">Pack:</span> Éducation<br><div class="sw"><i style="background:#C1272D"></i><i style="background:#006233"></i><i style="background:#E8D3A9"></i><i style="background:#fff"></i><i style="background:#14110f"></i></div></div></div><span class="gr">amina@toubkal</span>:<span class="k">~</span>$ ▌`,300)}},70)}
-</script></body></html>
+</script><div class="win" id="w-libre" style="left:120px;top:70px;width:720px;height:480px">
+<div class="tb"><span>📝 LibreOffice Writer - Document1</span><div class="x"><button class="m"></button><button class="g"></button><button class="c" onclick="this.closest(.win).classList.remove(on)">✕</button></div></div>
+<div class="menu-bar" style="background:#f3f3f3;padding:4px 10px;font-size:12px;border-bottom:1px solid #ddd;color:#333">Fichiers Édition Affichage Insertion Format Outils Fenêtre Aide</div>
+<div class="toolbar" style="background:#fafafa;padding:6px 10px;font-size:12px;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:center;color:#555">
+  <button style="padding:2px 6px;background:#fff;border:1px solid #ccc;border-radius:3px">Nouveau</button>
+  <button style="padding:2px 6px;background:#fff;border:1px solid #ccc;border-radius:3px">Ouvrir</button>
+  <button style="padding:2px 6px;background:#fff;border:1px solid #ccc;border-radius:3px">Enregistrer</button>
+  <span>|</span>
+  <span>Styles: <b>Texte par défaut</b></span>
+</div>
+<div class="content" style="padding:20px;background:#fff;height:calc(100% - 110px);overflow-y:auto;font-family:sans-serif;color:#222">
+  <h2>Bienvenue dans ToubkalOS - LibreOffice Writer</h2>
+  <p style="margin-top:10px">Ceci est un document de traitement de texte intégré dans ToubkalOS. Entièrement compatible, souverain et prêt pour la productivité au Maroc et en Afrique.</p>
+  <p style="margin-top:15px;color:#666">Édition rapide, insertion d&#39;images, tableaux et export PDF natif.</p>
+</div>
+</div>
+</body></html>
