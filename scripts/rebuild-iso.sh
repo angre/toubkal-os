@@ -52,6 +52,16 @@ cp "$REPO/config/packages.chroot/toubkal-artwork_1.0.0_all.deb" "$ROOTFS/tmp/"
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin dpkg -i /tmp/toubkal-artwork_1.0.0_all.deb
 rm -f "$ROOTFS/tmp/toubkal-artwork_1.0.0_all.deb"
 
+# Use the lightweight GTK greeter instead of Unity Greeter, which can remain
+# black on machines without usable OpenGL acceleration.
+cp --remove-destination /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
+for path in dev dev/pts proc sys run; do
+  mkdir -p "$ROOTFS/$path"
+  mountpoint -q "$ROOTFS/$path" || mount --bind "/$path" "$ROOTFS/$path"
+done
+chroot "$ROOTFS" env DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin apt-get install -y -qq lightdm-gtk-greeter
+cleanup_mounts
+
 # User-visible operating-system identity. The GNU/Linux package base remains intact.
 cat > "$ROOTFS/usr/lib/os-release" <<'EOF'
 NAME="ToubkalOS"
