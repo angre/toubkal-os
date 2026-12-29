@@ -13,7 +13,7 @@ VOLUME=TOUBKALOS
 for tool in xorriso unsquashfs mksquashfs chroot grub-mkimage grub-file zstd mkfs.vfat mmd mcopy curl; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Missing required tool: $tool" >&2; exit 1; }
 done
-# Stop before any download or extraction if the Toubkal-Light theme, icons,
+# Stop before any download or extraction if the Toubkal-Light/Toubkal-Dark themes, icons,
 # wallpapers or any referenced file is missing.
 if [ "${SKIP_THEME_VALIDATION:-0}" != 1 ]; then
   "$REPO/scripts/validate-theme.sh" || { echo "Theme validation failed: ISO build aborted." >&2; exit 1; }
@@ -56,9 +56,9 @@ cp -a "$REPO/config/includes.chroot/." "$ROOTFS/"
 cp "$REPO/config/packages.chroot/toubkal-artwork_1.0.0_all.deb" "$ROOTFS/tmp/"
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin dpkg -i /tmp/toubkal-artwork_1.0.0_all.deb
 rm -f "$ROOTFS/tmp/toubkal-artwork_1.0.0_all.deb"
-# Toubkal-Light: new default theme shipped in config/includes.chroot.
-chmod 0755 "$ROOTFS/usr/bin/toubkal-apply-light-theme"
-for icons in Toubkal-Light hicolor; do
+# Toubkal-Light (default) and Toubkal-Dark themes shipped in config/includes.chroot.
+chmod 0755 "$ROOTFS/usr/bin/toubkal-apply-light-theme" "$ROOTFS/usr/bin/toubkal-apply-dark-theme"
+for icons in Toubkal-Light Toubkal-Dark hicolor; do
   chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin gtk-update-icon-cache -q -f -t "/usr/share/icons/$icons" || true
 done
 

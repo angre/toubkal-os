@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Thème Toubkal sombre
+Name[en]=Toubkal Dark theme
+Comment=Passer au thème sombre Toubkal-Dark
+Exec=toubkal-apply-dark-theme
+Icon=distributor-logo-toubkal
+Terminal=false
+Categories=Settings;DesktopSettings;XFCE;

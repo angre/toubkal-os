@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Thème Toubkal clair
+Name[en]=Toubkal Light theme
+Comment=Revenir au thème clair Toubkal-Light
+Exec=toubkal-apply-light-theme
+Icon=distributor-logo-toubkal
+Terminal=false
+Categories=Settings;DesktopSettings;XFCE;

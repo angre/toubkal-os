@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Vérifie, avant la construction de l'ISO, que le thème Toubkal-Light, ses
-# icônes, ses fonds d'écran et tous les fichiers référencés par la
+# Vérifie, avant la construction de l'ISO, que les thèmes Toubkal-Light et
+# Toubkal-Dark, leurs
+# icônes, leurs fonds d'écran et tous les fichiers référencés par la
 # configuration sont présents et valides.
 #
 # Usage : scripts/validate-theme.sh        (ou : make validate)
@@ -10,10 +11,8 @@ set -uo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 ROOT="$REPO/config/includes.chroot"
 DEB="$REPO/config/packages.chroot/toubkal-artwork_1.0.0_all.deb"
+THEMES="Toubkal-Light Toubkal-Dark"   # Toubkal-Light reste le thème par défaut
 THEME=Toubkal-Light
-T="$ROOT/usr/share/themes/$THEME"
-I="$ROOT/usr/share/icons/$THEME"
-P="$ROOT/usr/share/plymouth/themes/toubkal-light"
 
 ERRORS=0; WARNINGS=0; CHECKS=0
 if [ -t 1 ]; then R=$'\e[31m'; G=$'\e[32m'; Y=$'\e[33m'; B=$'\e[1m'; N=$'\e[0m'; else R= G= Y= B= N=; fi
@@ -59,22 +58,24 @@ need_target() { # chemin_cible source_de_la_référence
   local p="$1" src="$2"
   if [ -e "$ROOT$p" ]; then ok "$p (référencé par $src)"
   elif [ -n "$DEB_LIST" ] && grep -qxF "$p" <<<"$DEB_LIST"; then ok "$p (paquet toubkal-artwork, référencé par $src)"
-  elif [[ "$p" == *toubkal-light* || "$p" == *Toubkal-Light* ]]; then
+  elif [[ "$p" == *toubkal-light* || "$p" == *Toubkal-Light* || "$p" == *toubkal-dark* || "$p" == *Toubkal-Dark* ]]; then
     fail "$p référencé par $src est introuvable dans config/includes.chroot"
   elif [ -z "$DEB_LIST" ] && [[ "$p" == /usr/share/* || "$p" == /usr/bin/toubkal-* ]]; then
     warn "$p référencé par $src : absent de includes.chroot, présence dans toubkal-artwork non vérifiable (dpkg-deb et ar absents)"
   else fail "$p référencé par $src est introuvable"; fi
 }
 
+check_theme() { # Nom_du_thème
+local THEME="$1" T="$ROOT/usr/share/themes/$1" I="$ROOT/usr/share/icons/$1"
 section "Thème $THEME"
 need_dir "$T"
 need_file "$T/index.theme"
 grep -q "^Name=$THEME$" "$T/index.theme" 2>/dev/null && ok "index.theme : Name=$THEME" || fail "index.theme ne déclare pas Name=$THEME"
 for f in gtk-3.0/gtk.css gtk-4.0/gtk.css gtk-3.0/settings.ini gtk-2.0/gtkrc xfce4-panel/panel.css plank/dock.theme; do need_file "$T/$f"; done
-grep -q 'gtk-contained.css' "$T/gtk-3.0/gtk.css" 2>/dev/null && ok "gtk-3.0 importe la base Adwaita" || fail "gtk-3.0/gtk.css n'importe pas la base Adwaita"
+grep -q 'gtk-contained\(-dark\)\?\.css' "$T/gtk-3.0/gtk.css" 2>/dev/null && ok "gtk-3.0 importe la base Adwaita" || fail "gtk-3.0/gtk.css n'importe pas la base Adwaita"
 need_file "$ROOT/usr/share/plank/themes/$THEME/dock.theme"
 
-section "Décorations de fenêtres Xfwm4"
+section "Décorations de fenêtres Xfwm4 ($THEME)"
 need_file "$T/xfwm4/themerc"
 for st in active inactive; do
   for n in 1 2 3 4 5; do need_file "$T/xfwm4/title-$n-$st.xpm"; done
@@ -103,23 +104,31 @@ for s in 16 22 24 32 48 64 128 256 512; do
 done
 INHERITS=$(sed -n 's/^Inherits=//p' "$I/index.theme" 2>/dev/null)
 case ",$INHERITS," in *,Toubkal-Atlas,*) need_target /usr/share/icons/Toubkal-Atlas/index.theme "Inherits des icônes";; esac
+}
+for th in $THEMES; do check_theme "$th"; done
 for s in 48 128 256; do need_png "$ROOT/usr/share/icons/hicolor/${s}x${s}/apps/distributor-logo-toubkal.png" "${s}x${s}"; done
 need_png "$ROOT/usr/share/pixmaps/toubkal-logo.png"
 need_png "$ROOT/usr/share/pixmaps/distributor-logo-toubkal.png"
 
 section "Fonds d'écran"
-need_png "$ROOT/usr/share/backgrounds/toubkal/toubkal-light-4k.png" 3840x2160
-need_png "$ROOT/usr/share/backgrounds/toubkal/toubkal-light-1080p.png" 1920x1080
+for th in $THEMES; do
+  slug=${th,,}
+  need_png "$ROOT/usr/share/backgrounds/toubkal/$slug-4k.png" 3840x2160
+  need_png "$ROOT/usr/share/backgrounds/toubkal/$slug-1080p.png" 1920x1080
+done
 
 section "Démarrage Plymouth"
-need_file "$P/toubkal-light.plymouth"
-need_file "$P/toubkal-light.script"
-for k in ImageDir ScriptFile; do
-  v=$(sed -n "s/^$k=//p" "$P/toubkal-light.plymouth" 2>/dev/null)
-  [ -n "$v" ] && need_target "$v" "toubkal-light.plymouth ($k)" || fail "toubkal-light.plymouth : $k absent"
-done
-for img in $(grep -o 'Image("[^"]*")' "$P/toubkal-light.script" 2>/dev/null | sed 's/Image("\(.*\)")/\1/'); do
-  need_png "$P/$img" "" "chargé par toubkal-light.script"
+for th in $THEMES; do
+  slug=${th,,}; P="$ROOT/usr/share/plymouth/themes/$slug"
+  need_file "$P/$slug.plymouth"
+  need_file "$P/$slug.script"
+  for k in ImageDir ScriptFile; do
+    v=$(sed -n "s/^$k=//p" "$P/$slug.plymouth" 2>/dev/null)
+    [ -n "$v" ] && need_target "$v" "$slug.plymouth ($k)" || fail "$slug.plymouth : $k absent"
+  done
+  for img in $(grep -o 'Image("[^"]*")' "$P/$slug.script" 2>/dev/null | sed 's/Image("\(.*\)")/\1/'); do
+    need_png "$P/$img" "" "chargé par $slug.script"
+  done
 done
 th=$(sed -n 's/^Theme=//p' "$ROOT/etc/plymouth/plymouthd.conf" 2>/dev/null)
 [ "$th" = toubkal-light ] && ok "plymouthd.conf : Theme=toubkal-light" || fail "plymouthd.conf : Theme=$th (attendu toubkal-light)"
@@ -146,8 +155,16 @@ for desk in "$ROOT"/etc/xdg/autostart/*.desktop; do
   e=$(sed -n 's/^Exec=//p' "$desk" | awk '{print $1}')
   [ -n "$e" ] && need_target "$e" "$(basename "$desk")"
 done
-need_exec "$ROOT/usr/bin/toubkal-apply-light-theme"
-for v in $(grep -o '/usr/share/[^" ]*' "$ROOT/usr/bin/toubkal-apply-light-theme" | sort -u); do need_target "$v" toubkal-apply-light-theme; done
+for mode in light dark; do
+  cmd="$ROOT/usr/bin/toubkal-apply-$mode-theme"
+  need_exec "$cmd"
+  for v in $(grep -o '/usr/share/[^" ]*' "$cmd" 2>/dev/null | sort -u); do need_target "$v" "toubkal-apply-$mode-theme"; done
+  app="$ROOT/usr/share/applications/toubkal-theme-$mode.desktop"
+  need_file "$app" "entrée de menu"
+  e=$(sed -n 's/^Exec=//p' "$app" 2>/dev/null | awk '{print $1}')
+  [ "$e" = "toubkal-apply-$mode-theme" ] && ok "$(basename "$app") lance toubkal-apply-$mode-theme" || fail "$(basename "$app") : Exec=$e (attendu toubkal-apply-$mode-theme)"
+done
+need_png "$ROOT/usr/share/pixmaps/toubkal-logo-dark.png"
 CB="$ROOT/usr/share/calamares/branding/toubkalos"
 need_file "$CB/branding.desc"
 for img in $(sed -n 's/^ *\(productIcon\|productLogo\|productWelcome\): *//p' "$CB/branding.desc" | sort -u); do
@@ -160,7 +177,7 @@ need_file "$DEB" "paquet toubkal-artwork installé par rebuild-iso.sh"
 
 echo
 if [ "$ERRORS" -eq 0 ]; then
-  echo "${G}${B}Validation réussie${N} : $CHECKS vérifications, $WARNINGS avertissement(s). Le thème $THEME est prêt pour la construction de l'ISO."
+  echo "${G}${B}Validation réussie${N} : $CHECKS vérifications, $WARNINGS avertissement(s). Les thèmes $THEMES sont prêts pour la construction de l'ISO."
   exit 0
 fi
 echo "${R}${B}Validation échouée${N} : $ERRORS erreur(s) sur $CHECKS vérifications, $WARNINGS avertissement(s)."

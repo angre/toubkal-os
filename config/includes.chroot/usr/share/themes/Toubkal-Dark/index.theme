@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Toubkal-Dark
+Comment=Thème sombre officiel Toubkal OS — nuit de l'Atlas, accent vert Atlas et rouge Toubkal
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Toubkal-Dark
+MetacityTheme=Toubkal-Dark
+IconTheme=Toubkal-Dark
+CursorTheme=DMZ-Black
+ButtonLayout=:minimize,maximize,close

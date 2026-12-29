@@ -1,0 +1,11 @@
+# Toubkal-Dark — gestionnaire de fenêtres Xfwm4
+full_width_title=true
+title_alignment=center
+title_shadow_active=false
+title_shadow_inactive=false
+active_text_color=#E6EAF0
+inactive_text_color=#6B7585
+button_spacing=6
+button_offset=10
+title_vertical_offset_active=1
+title_vertical_offset_inactive=1

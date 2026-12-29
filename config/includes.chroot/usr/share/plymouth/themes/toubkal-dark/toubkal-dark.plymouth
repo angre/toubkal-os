@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Toubkal Dark
+Description=Écran de démarrage sombre Toubkal OS avec le logo officiel
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/toubkal-dark
+ScriptFile=/usr/share/plymouth/themes/toubkal-dark/toubkal-dark.script

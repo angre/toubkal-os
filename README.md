@@ -31,6 +31,20 @@ Appliquer le thème dans une session : `toubkal-apply-light-theme`.
 
 **Validation avant construction.** `make validate` (ou `./scripts/validate-theme.sh`) vérifie que les fichiers du thème, les décorations Xfwm4, les icônes (toutes tailles), les fonds d'écran, le thème Plymouth et chaque fichier référencé par la configuration (LightDM, Xfce, Calamares, autostart) sont présents et valides. `make` lance cette validation automatiquement et s'arrête en cas d'erreur, avant tout téléchargement. Options : `VERBOSE=1` affiche chaque vérification ; `SKIP_THEME_VALIDATION=1 make` la désactive. L'ancien thème Toubkal-Atlas-Light reste installé.
 
+## Thème Toubkal-Dark / Toubkal-Dark theme / سمة توبقال الداكنة
+
+Toubkal-Dark est le thème sombre « nuit de l'Atlas », installé à côté de Toubkal-Light (qui reste le thème par défaut). Fond bleu nuit (#0E1218), accent principal vert Atlas (#1FA35C), rouge Toubkal (#E0464C) pour la fermeture et les actions destructives, or (#E0B341) pour les liens. Le logo est adapté au fond sombre (vert éclairci) et le fond d'écran montre un ciel étoilé au-dessus des crêtes de l'Atlas.
+
+| Élément | Emplacement |
+|---|---|
+| GTK 2/3/4 + Xfwm4 + panneau | `/usr/share/themes/Toubkal-Dark` |
+| Icônes avec le logo pour fond sombre | `/usr/share/icons/Toubkal-Dark` |
+| Fond d'écran | `/usr/share/backgrounds/toubkal/toubkal-dark-4k.png` (et `-1080p`) |
+| Démarrage Plymouth | `/usr/share/plymouth/themes/toubkal-dark` |
+| Dock Plank | `/usr/share/plank/themes/Toubkal-Dark` |
+
+Basculer entre les thèmes : menu **Paramètres → Thème Toubkal sombre / Thème Toubkal clair**, ou en terminal `toubkal-apply-dark-theme` et `toubkal-apply-light-theme`. Écran de démarrage sombre (administrateur) : `sudo plymouth-set-default-theme -R toubkal-dark`. La validation (`make validate`) contrôle les deux thèmes.
+
 ## Construction de l'ISO / Building the ISO / بناء النظام
 
 La construction répare et personnalise une ISO de base, synchronise le noyau avec les modules et génère une image hybride BIOS/UEFI.

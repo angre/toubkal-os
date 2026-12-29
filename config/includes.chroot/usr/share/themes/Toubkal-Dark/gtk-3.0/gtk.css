@@ -1,0 +1,109 @@
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+/* Toubkal OS — Thème « Toubkal-Dark » (sombre, nuit de l'Atlas). Base Adwaita sombre + identité vert/rouge. */
+@define-color toubkal_green #1FA35C;
+@define-color toubkal_green_hover #27B96A;
+@define-color toubkal_green_soft rgba(31, 163, 92, 0.18);
+@define-color toubkal_red #E0464C;
+@define-color toubkal_red_soft rgba(224, 70, 76, 0.18);
+@define-color toubkal_gold #E0B341;
+@define-color toubkal_bg #0E1218;
+@define-color toubkal_base #151A22;
+@define-color toubkal_surface #1B222C;
+@define-color toubkal_header #11161D;
+@define-color toubkal_border #262E3A;
+@define-color toubkal_fg #E6EAF0;
+@define-color toubkal_fg_subtle #8B95A5;
+
+/* Couleurs nommées utilisées par Adwaita et les applications */
+@define-color theme_bg_color @toubkal_bg;
+@define-color theme_fg_color @toubkal_fg;
+@define-color theme_base_color @toubkal_base;
+@define-color theme_text_color @toubkal_fg;
+@define-color theme_selected_bg_color @toubkal_green;
+@define-color theme_selected_fg_color #FFFFFF;
+@define-color accent_color #4CC38A;
+@define-color accent_bg_color @toubkal_green;
+@define-color accent_fg_color #FFFFFF;
+@define-color window_bg_color @toubkal_bg;
+@define-color window_fg_color @toubkal_fg;
+@define-color view_bg_color @toubkal_base;
+@define-color view_fg_color @toubkal_fg;
+@define-color headerbar_bg_color @toubkal_header;
+@define-color headerbar_fg_color @toubkal_fg;
+@define-color success_color @toubkal_green;
+@define-color warning_color @toubkal_gold;
+@define-color destructive_color @toubkal_red;
+@define-color error_color @toubkal_red;
+
+window, dialog { background-color: @toubkal_bg; color: @toubkal_fg; }
+
+headerbar, .titlebar {
+    background-color: @toubkal_header;
+    border-bottom: 1px solid @toubkal_border;
+    box-shadow: inset 0 -2px 0 -1px @toubkal_green_soft;
+    min-height: 40px; padding: 0 12px; color: @toubkal_fg;
+}
+headerbar .title { font-weight: 600; color: @toubkal_fg; }
+headerbar .subtitle { color: @toubkal_fg_subtle; }
+
+button {
+    background-image: none;
+    background-color: @toubkal_surface;
+    color: @toubkal_fg;
+    border: 1px solid @toubkal_border;
+    border-radius: 10px;
+    padding: 6px 14px;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+button:hover { background-color: #232B37; border-color: #323C4B; }
+button:active, button:checked { background-color: @toubkal_green_soft; border-color: @toubkal_green; color: #6FD6A0; }
+button:disabled { color: alpha(@toubkal_fg, 0.35); }
+button.flat { background-color: transparent; border-color: transparent; }
+button.flat:hover { background-color: alpha(@toubkal_fg, 0.07); }
+
+button.suggested-action, button.primary { background-color: @toubkal_green; border-color: @toubkal_green; color: #FFFFFF; }
+button.suggested-action:hover, button.primary:hover { background-color: @toubkal_green_hover; box-shadow: 0 0 14px rgba(31, 163, 92, 0.40); }
+button.destructive-action { background-color: @toubkal_red; border-color: @toubkal_red; color: #FFFFFF; }
+
+entry, spinbutton, textview text {
+    background-color: @toubkal_base; color: @toubkal_fg;
+    border: 1px solid @toubkal_border; border-radius: 10px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+entry { padding: 6px 12px; }
+entry:focus, spinbutton:focus { border-color: @toubkal_green; box-shadow: 0 0 0 3px @toubkal_green_soft; }
+
+selection, *:selected, row:selected, treeview.view:selected, iconview:selected, flowboxchild:selected {
+    background-color: @toubkal_green; color: #FFFFFF;
+}
+
+menu, .menu, popover.menu > contents, popover > contents {
+    background-color: @toubkal_base; color: @toubkal_fg;
+    border: 1px solid @toubkal_border; border-radius: 12px; padding: 4px;
+}
+menuitem { border-radius: 8px; padding: 5px 10px; }
+menuitem:hover, modelbutton:hover { background-color: @toubkal_green; color: #FFFFFF; }
+
+.sidebar, placessidebar, stacksidebar { background-color: @toubkal_header; border-right: 1px solid @toubkal_border; }
+.sidebar row, placessidebar row { border-radius: 8px; margin: 1px 6px; }
+.sidebar row:selected, placessidebar row:selected { background-color: @toubkal_green_soft; color: #6FD6A0; }
+
+notebook > header { background-color: @toubkal_header; border-color: @toubkal_border; }
+notebook > header tab:checked { color: #6FD6A0; box-shadow: inset 0 -3px @toubkal_green; }
+
+switch { border-radius: 14px; background-color: #2C3542; border: none; }
+switch:checked { background-color: @toubkal_green; }
+switch slider { background-color: #F2F4F7; border-radius: 50%; border: none; box-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+
+check, radio { border: 1px solid #3A4454; background-color: @toubkal_base; }
+check:checked, radio:checked { background-color: @toubkal_green; border-color: @toubkal_green; color: #FFFFFF; }
+
+progressbar progress, scale highlight, levelbar block.filled { background-color: @toubkal_green; border-color: @toubkal_green; }
+progressbar trough, scale trough, levelbar trough { background-color: #232B37; }
+
+scrollbar { background-color: transparent; border: none; }
+scrollbar slider { background-color: rgba(230, 234, 240, 0.22); border-radius: 8px; min-width: 6px; min-height: 6px; }
+scrollbar slider:hover { background-color: rgba(31, 163, 92, 0.75); }
+
+tooltip, tooltip.background { background-color: #E6EAF0; color: #0E1218; border-radius: 6px; }
+link, *:link { color: @toubkal_gold; }

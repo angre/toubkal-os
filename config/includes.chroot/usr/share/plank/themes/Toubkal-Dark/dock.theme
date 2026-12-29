@@ -1,0 +1,13 @@
+[PlankTheme]
+TopRoundness=18
+BottomRoundness=18
+LineWidth=1
+LineColor=38;;46;;58;;255
+FillStartColor=21;;26;;34;;235
+FillEndColor=14;;18;;24;;235
+InnerStrokeColor=255;;255;;255;;12
+ItemPadding=10
+BadgeColor=224;;70;;76;;255
+IndicatorColor=31;;163;;92;;255
+ActiveItemColor=31;;163;;92;;70
+UrgentColor=224;;70;;76;;255
