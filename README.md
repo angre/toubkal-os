@@ -9,6 +9,17 @@ Toubkal OS is an open source GNU/Linux operating system based on Ubuntu 24.04 LT
 **[العربية]**  
 نظام توبقال (Toubkal OS) هو نظام تشغيل مفتوح المصدر بناءً على توزيعة أوبونتو 24.04. ينبع من جذور مغربية ليخدم إفريقيا بأسرها والعالم، وهو مصمم خصيصاً للمطورين والمهندسين والمهنيين. يضم واجهة سطح المكتب Xfce Atlas، ومثبت Calamares السهل، مع دعم كامل للغات الفرنسية والإنجليزية والعربية.
 
+## Téléchargement / Download / التنزيل
+
+**ISO officielle v1.0 (Atlas Edition, corrigée — image hybride BIOS/UEFI) :**
+[`ToubkalOS-1.0-Atlas-fixed.iso`](https://github.com/angre/toubkal-os/releases/download/v1.0/ToubkalOS-1.0-Atlas-fixed.iso) (~1,85 Go) — [page de la release](https://github.com/angre/toubkal-os/releases/tag/v1.0)
+
+SHA-256 : `f15a787a771c10c706b02d17fa1dcdba1bd9966ef42fd5ecf69057bf204b3c5c` — [release notes](https://github.com/angre/toubkal-os/releases/tag/v1.0)
+
+Clé USB : l'image est hybride, une simple copie bit-à-bit suffit — `dd`, Ventoy, ou le « Créateur de disque de démarrage » d'Ubuntu.
+**[English]** Download the corrected hybrid image above; write it to a USB stick with `dd`, Ventoy, or any USB writer.
+**[العربية]** حمّل ملف ISO أعلاه وانسخه مباشرة على قرص USB.
+
 ## Fonctionnalités / Features / الميزات
 - **Bureau Xfce Atlas / Xfce Atlas Desktop / واجهة سطح المكتب** : Léger, moderne, rapide et élégant.
 - **Installeur Calamares / Calamares Installer / مثبت النظام** : Installation simple et rapide sur disque.
