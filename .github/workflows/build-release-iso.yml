@@ -1,0 +1,33 @@
+name: Build release ISO (hybrid, usb-creator compatible)
+
+on:
+  push:
+    paths:
+      - "scripts/rebuild-iso.sh"
+      - ".github/workflows/build-release-iso.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends             curl xorriso squashfs-tools zstd             grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed             syslinux-common syslinux-utils isolinux mtools dosfstools
+
+      - name: Build hybrid ISO
+        run: make
+
+      - name: Upload ISO and checksum to release v1.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -lh ToubkalOS-1.0-Atlas.iso ToubkalOS-1.0-Atlas.iso.sha256
+          gh release upload v1.0 ToubkalOS-1.0-Atlas.iso ToubkalOS-1.0-Atlas.iso.sha256 --clobber
