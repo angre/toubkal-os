@@ -17,6 +17,8 @@ done
 # the ISO builds "successfully" but cannot boot in legacy BIOS mode from a USB key.
 [ -d /usr/lib/grub/i386-pc ] || { echo "Missing /usr/lib/grub/i386-pc (install grub-pc-bin)." >&2; exit 1; }
 [ -f /usr/lib/grub/i386-pc/cdboot.img ] || { echo "Missing cdboot.img (install grub-pc-bin)." >&2; exit 1; }
+[ -f /usr/lib/ISOLINUX/isolinux.bin ] || { echo "Missing isolinux.bin (install isolinux)." >&2; exit 1; }
+[ -f /usr/lib/syslinux/modules/bios/ldlinux.c32 ] || { echo "Missing ldlinux.c32 (install syslinux-common)." >&2; exit 1; }
 # Stop before any download or extraction if the Toubkal-Light/Toubkal-Dark themes, icons,
 # wallpapers or any referenced file is missing.
 if [ "${SKIP_THEME_VALIDATION:-0}" != 1 ]; then
@@ -215,7 +217,30 @@ du -sx --block-size=1 "$ROOTFS" | cut -f1 > "$ISO/casper/filesystem.size"
 # Remove the former incomplete SYSLINUX/standalone-GRUB boot layout.
 rm -f "$ISO/isolinux.bin" "$ISO/isolinux.cfg" "$ISO/ldlinux.c32" "$ISO/boot.cat"
 rm -rf "$ISO/isolinux"
-mkdir -p "$ISO/boot/grub/i386-pc" "$ISO/boot/grub/x86_64-efi" "$ISO/EFI/BOOT" "$ISO/EFI/ubuntu"
+mkdir -p "$ISO/isolinux" "$ISO/boot/grub/i386-pc" "$ISO/boot/grub/x86_64-efi" "$ISO/EFI/BOOT" "$ISO/EFI/ubuntu"
+# Complete ISOLINUX tree: required by Ubuntu "Startup Disk Creator"
+# (usb-creator file-copy mode) which boots the stick via isolinux, not GRUB.
+cp /usr/lib/ISOLINUX/isolinux.bin "$ISO/isolinux/isolinux.bin"
+cp /usr/lib/syslinux/modules/bios/ldlinux.c32 "$ISO/isolinux/ldlinux.c32"
+cat > "$ISO/isolinux/isolinux.cfg" <<'ISOEOF'
+DEFAULT live
+PROMPT 0
+TIMEOUT 50
+
+LABEL live
+  MENU LABEL Try ToubkalOS without installing
+  KERNEL /casper/vmlinuz
+  APPEND boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS quiet splash ---
+
+LABEL live-safe
+  MENU LABEL ToubkalOS safe graphics mode
+  KERNEL /casper/vmlinuz
+  APPEND boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS nomodeset quiet splash ---
+ISOEOF
+# Identity markers read by usb-creator and other tools to recognize the live image.
+mkdir -p "$ISO/.disk"
+echo 'ToubkalOS 1.0 "Atlas" - Release amd64' > "$ISO/.disk/info"
+touch "$ISO/.disk/base_installable"
 
 cat > "$ISO/boot/grub/grub.cfg" <<'EOF'
 insmod part_gpt
@@ -224,7 +249,7 @@ insmod iso9660
 insmod all_video
 insmod gfxterm
 insmod png
-search --no-floppy --label TOUBKALOS --set root
+search --no-floppy --label TOUBKALOS --set root || search --no-floppy --file /casper/filesystem.squashfs --set root
 set prefix=($root)/boot/grub
 if loadfont ($root)/boot/grub/unicode.pf2; then
   set gfxmode=auto
@@ -272,7 +297,7 @@ cp /usr/lib/shim/shimx64.efi "$ISO/EFI/BOOT/BOOTX64.EFI"
 cp /usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed "$ISO/EFI/BOOT/grubx64.efi"
 cp /usr/lib/shim/mmx64.efi "$ISO/EFI/BOOT/mmx64.efi"
 cat > "$ISO/EFI/BOOT/grub.cfg" <<'EOF'
-search --no-floppy --label TOUBKALOS --set root
+search --no-floppy --label TOUBKALOS --set root || search --no-floppy --file /casper/filesystem.squashfs --set root
 set prefix=($root)/boot/grub
 configfile /boot/grub/grub.cfg
 EOF
@@ -316,12 +341,11 @@ xorriso -as mkisofs \
   -preparer "ToubkalOS reproducible ISO build" \
   -partition_offset 16 \
   -isohybrid-mbr /usr/lib/ISOLINUX/isohdpfx.bin \
-  -c boot.cat \
-  -b boot/grub/i386-pc/eltorito.img \
+  -c isolinux/boot.cat \
+  -b isolinux/isolinux.bin \
   -no-emul-boot \
   -boot-load-size 4 \
   -boot-info-table \
-  --grub2-boot-info \
   -eltorito-alt-boot \
   -e boot/grub/efi.img \
   -no-emul-boot \
