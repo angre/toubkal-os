@@ -1,0 +1,32 @@
+---
+componentName: toubkalos
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 800px,520px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName: ToubkalOS
+    shortProductName: ToubkalOS
+    version: "1.0"
+    shortVersion: "1.0"
+    versionedName: "ToubkalOS 1.0 (Atlas Edition)"
+    shortVersionedName: "ToubkalOS 1.0"
+    bootloaderEntryName: ToubkalOS
+    productUrl: https://github.com/angre/toubkal-os
+    supportUrl: https://github.com/angre/toubkal-os/issues
+    knownIssuesUrl: https://github.com/angre/toubkal-os/issues
+    releaseNotesUrl: https://github.com/angre/toubkal-os/releases
+images:
+    productIcon: logo.png
+    productLogo: logo.png
+    productWelcome: logo.png
+style:
+    SidebarBackground: "#181513"
+    SidebarText: "#FFFFFF"
+    SidebarTextCurrent: "#FFFFFF"
+    SidebarBackgroundCurrent: "#A43B2A"
+slideshow: [ "logo.png" ]
+slideshowAPI: 2

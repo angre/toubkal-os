@@ -1,4 +1,4 @@
-name: Build Toubkal OS ISO
+name: Build ToubkalOS ISO
 
 on:
   push:
@@ -12,33 +12,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build ISO with Live-Build
+      - name: Install ISO build dependencies
         run: |
-          set -ex
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin syslinux syslinux-utils mtools
-          
-          sudo lb clean --purge || true
-          sudo lb config \
-              --distribution noble \
-              --architectures amd64 \
-              --binary-images iso \
-              --debian-installer false \
-              --bootloader grub-efi \
-              --iso-volume "ToubkalOS" \
-              --iso-application "ToubkalOS"
-          
-          sudo lb build || true
-          pwd && ls -la && ls -la binary/ || true
+          sudo apt-get install -y curl xorriso squashfs-tools zstd grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed syslinux-common syslinux-utils isolinux mtools dosfstools
 
-      - name: Prepare ISO for Rufus & Legacy/UEFI
+      - name: Build repaired hybrid ISO
+        run: sudo --preserve-env=PATH ./scripts/rebuild-iso.sh
+
+      - name: Verify ISO metadata
         run: |
-          find . -name "*.iso" -o -name "live-image-amd64.hybrid.iso"
-          sudo find . -name "*.iso" -exec cp -v {} ./Toubkal-OS.iso \; || true
-          ls -la Toubkal-OS.iso || true
+          xorriso -indev ToubkalOS-1.0-Atlas.iso -pvd_info -report_el_torito plain
+          test -s ToubkalOS-1.0-Atlas.iso.sha256
 
-      - name: Upload ISO Artifact
+      - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Toubkal-OS
-          path: "Toubkal-OS.iso"
+          name: ToubkalOS-1.0-Atlas
+          path: |
+            ToubkalOS-1.0-Atlas.iso
+            ToubkalOS-1.0-Atlas.iso.sha256

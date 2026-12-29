@@ -1,0 +1,26 @@
+#!/bin/sh
+set -e
+
+# Casper quotes MP_QUIET in the overlay modprobe call. When the distribution
+# identity is ToubkalOS, MP_QUIET is empty and the quoted value becomes an
+# empty module name. Use the same unquoted expansion as casper-helpers.
+CASPER=/usr/share/initramfs-tools/scripts/casper
+if [ -f "$CASPER" ]; then
+    sed -i 's|modprobe "${MP_QUIET}" -b overlay|modprobe ${MP_QUIET} -b overlay|' "$CASPER"
+fi
+
+# overlayfs is required to mount the live read-write root over Squashfs.
+if ! grep -qx overlay /etc/initramfs-tools/modules; then
+    printf '\noverlay\n' >> /etc/initramfs-tools/modules
+fi
+
+# Ensure the initramfs module loader never depends on zstd module support.
+for module in /lib/modules/*/kernel/fs/overlayfs/overlay.ko.zst; do
+    if [ -f "$module" ]; then
+        zstd -d -f --rm "$module"
+    fi
+done
+for version in /lib/modules/*; do
+    [ -d "$version" ] || continue
+    depmod -a "$(basename "$version")"
+done

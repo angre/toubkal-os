@@ -1,15 +1,12 @@
-.PHONY: all setup build clean
+BASE_ISO ?= https://github.com/angre/toubkal-os/releases/download/v1.0/Toubkal-OS-V3-Fixed.iso
+OUTPUT ?= $(CURDIR)/ToubkalOS-1.0-Atlas.iso
 
-all: setup build
+.PHONY: all build clean
 
-setup:
-	@echo "Setting up live-build configuration..."
-	lb config --distribution noble --architectures amd64 --binary-images iso --bootloader grub
+all: build
 
 build:
-	@echo "Building Toubkal OS ISO..."
-	sudo lb build
+	BASE_ISO="$(BASE_ISO)" OUTPUT="$(OUTPUT)" ./scripts/rebuild-iso.sh
 
 clean:
-	@echo "Cleaning live-build environment..."
-	sudo lb clean --purge
+	rm -rf "$(CURDIR)/.build/toubkalos" "$(OUTPUT)" "$(OUTPUT).sha256"
