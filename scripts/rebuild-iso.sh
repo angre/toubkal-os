@@ -13,6 +13,10 @@ VOLUME=TOUBKALOS
 for tool in xorriso unsquashfs mksquashfs chroot grub-mkimage grub-file zstd mkfs.vfat mmd mcopy curl; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Missing required tool: $tool" >&2; exit 1; }
 done
+# Fail fast if the host lacks the BIOS boot modules: without /usr/lib/grub/i386-pc
+# the ISO builds "successfully" but cannot boot in legacy BIOS mode from a USB key.
+[ -d /usr/lib/grub/i386-pc ] || { echo "Missing /usr/lib/grub/i386-pc (install grub-pc-bin)." >&2; exit 1; }
+[ -f /usr/lib/grub/i386-pc/cdboot.img ] || { echo "Missing cdboot.img (install grub-pc-bin)." >&2; exit 1; }
 # Stop before any download or extraction if the Toubkal-Light/Toubkal-Dark themes, icons,
 # wallpapers or any referenced file is missing.
 if [ "${SKIP_THEME_VALIDATION:-0}" != 1 ]; then
@@ -249,6 +253,18 @@ grub-mkimage \
   -o "$BUILD/grub-core.img" \
   biosdisk iso9660 normal configfile linux search search_label part_msdos part_gpt fat ext2 gfxterm all_video png font
 cat /usr/lib/grub/i386-pc/cdboot.img "$BUILD/grub-core.img" > "$ISO/boot/grub/i386-pc/eltorito.img"
+
+# Guard: never emit an ISO whose BIOS boot image is missing or empty
+# (the v1.0 Atlas asset shipped an empty i386-pc tree and failed to boot
+# in BIOS mode from USB sticks).
+if [ ! -s "$ISO/boot/grub/i386-pc/eltorito.img" ]; then
+  echo "BIOS boot image missing or empty: $ISO/boot/grub/i386-pc/eltorito.img" >&2
+  exit 1
+fi
+if ! compgen -G "$ISO/boot/grub/i386-pc/*.mod" >/dev/null; then
+  echo "No GRUB i386-pc modules under $ISO/boot/grub/i386-pc/" >&2
+  exit 1
+fi
 
 # Signed UEFI Shim + GRUB: standard Secure Boot chain where supported.
 cp -a /usr/lib/grub/x86_64-efi/. "$ISO/boot/grub/x86_64-efi/"
