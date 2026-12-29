@@ -13,6 +13,11 @@ VOLUME=TOUBKALOS
 for tool in xorriso unsquashfs mksquashfs chroot grub-mkimage grub-file zstd mkfs.vfat mmd mcopy curl; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Missing required tool: $tool" >&2; exit 1; }
 done
+# Stop before any download or extraction if the Toubkal-Light theme, icons,
+# wallpapers or any referenced file is missing.
+if [ "${SKIP_THEME_VALIDATION:-0}" != 1 ]; then
+  "$REPO/scripts/validate-theme.sh" || { echo "Theme validation failed: ISO build aborted." >&2; exit 1; }
+fi
 mkdir -p "$BUILD"
 
 # Use a local ISO path or download the base ISO once.

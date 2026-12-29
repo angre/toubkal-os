@@ -27,7 +27,9 @@ Toubkal-Light est le thème par défaut : fond blanc, accents rouge Toubkal (#C1
 | Démarrage Plymouth | `/usr/share/plymouth/themes/toubkal-light` |
 | Dock Plank | `/usr/share/plank/themes/Toubkal-Light` |
 
-Appliquer le thème dans une session : `toubkal-apply-light-theme`. L'ancien thème Toubkal-Atlas-Light reste installé.
+Appliquer le thème dans une session : `toubkal-apply-light-theme`.
+
+**Validation avant construction.** `make validate` (ou `./scripts/validate-theme.sh`) vérifie que les fichiers du thème, les décorations Xfwm4, les icônes (toutes tailles), les fonds d'écran, le thème Plymouth et chaque fichier référencé par la configuration (LightDM, Xfce, Calamares, autostart) sont présents et valides. `make` lance cette validation automatiquement et s'arrête en cas d'erreur, avant tout téléchargement. Options : `VERBOSE=1` affiche chaque vérification ; `SKIP_THEME_VALIDATION=1 make` la désactive. L'ancien thème Toubkal-Atlas-Light reste installé.
 
 ## Construction de l'ISO / Building the ISO / بناء النظام
 
