@@ -71,7 +71,10 @@ section "Thème $THEME"
 need_dir "$T"
 need_file "$T/index.theme"
 grep -q "^Name=$THEME$" "$T/index.theme" 2>/dev/null && ok "index.theme : Name=$THEME" || fail "index.theme ne déclare pas Name=$THEME"
-for f in gtk-3.0/gtk.css gtk-4.0/gtk.css gtk-3.0/settings.ini gtk-2.0/gtkrc xfce4-panel/panel.css plank/dock.theme; do need_file "$T/$f"; done
+for f in gtk-3.0/gtk.css gtk-4.0/gtk.css gtk-2.0/gtkrc xfce4-panel/panel.css plank/dock.theme; do need_file "$T/$f"; done
+# Un settings.ini dans le dossier d'un thème GTK 3 fait boucler GTK au
+# chargement du thème : toutes les applications GTK 3 se figent.
+[ -e "$T/gtk-3.0/settings.ini" ] && fail "$(rel "$T")/gtk-3.0/settings.ini doit être supprimé (bloque les applications GTK 3)" || ok "pas de settings.ini dans $THEME/gtk-3.0"
 grep -q 'gtk-contained\(-dark\)\?\.css' "$T/gtk-3.0/gtk.css" 2>/dev/null && ok "gtk-3.0 importe la base Adwaita" || fail "gtk-3.0/gtk.css n'importe pas la base Adwaita"
 need_file "$ROOT/usr/share/plank/themes/$THEME/dock.theme"
 
@@ -165,6 +168,25 @@ for mode in light dark; do
   [ "$e" = "toubkal-apply-$mode-theme" ] && ok "$(basename "$app") lance toubkal-apply-$mode-theme" || fail "$(basename "$app") : Exec=$e (attendu toubkal-apply-$mode-theme)"
 done
 need_png "$ROOT/usr/share/pixmaps/toubkal-logo-dark.png"
+
+section "Paramètres : aperçu comparatif des thèmes"
+CH="$ROOT/usr/bin/toubkal-theme-chooser"
+need_exec "$CH"
+head -1 "$CH" 2>/dev/null | grep -q python3 && ok "toubkal-theme-chooser : interpréteur python3" || fail "toubkal-theme-chooser : première ligne #!/usr/bin/env python3 attendue"
+if command -v python3 >/dev/null 2>&1 && [ -f "$CH" ]; then
+  python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read())" "$CH" 2>/dev/null && ok "toubkal-theme-chooser : syntaxe Python valide" || fail "toubkal-theme-chooser : erreur de syntaxe Python"
+fi
+for th in $THEMES; do
+  slug=${th,,}
+  need_png "$ROOT/usr/share/toubkal/theme-previews/$slug.png" 960x540 "aperçu affiché dans les Paramètres"
+  grep -q "\"$th\"" "$CH" 2>/dev/null && ok "toubkal-theme-chooser propose $th" || fail "toubkal-theme-chooser ne propose pas $th"
+  grep -q "toubkal-apply-" "$CH" 2>/dev/null || fail "toubkal-theme-chooser n'appelle pas toubkal-apply-*-theme"
+done
+APP="$ROOT/usr/share/applications/toubkal-theme-chooser.desktop"
+need_file "$APP" "entrée des Paramètres"
+[ "$(sed -n 's/^Exec=//p' "$APP" 2>/dev/null | awk '{print $1}')" = toubkal-theme-chooser ] && ok "toubkal-theme-chooser.desktop lance toubkal-theme-chooser" || fail "toubkal-theme-chooser.desktop : Exec doit être toubkal-theme-chooser"
+grep -q '^Categories=.*X-XFCE-SettingsDialog' "$APP" 2>/dev/null && ok "toubkal-theme-chooser.desktop visible dans le Gestionnaire de paramètres Xfce" || fail "toubkal-theme-chooser.desktop : catégorie X-XFCE-SettingsDialog absente"
+grep -q 'python3-gi' "$REPO/scripts/rebuild-iso.sh" && ok "rebuild-iso.sh installe python3-gi" || fail "rebuild-iso.sh n'installe pas python3-gi (requis par toubkal-theme-chooser)"
 CB="$ROOT/usr/share/calamares/branding/toubkalos"
 need_file "$CB/branding.desc"
 for img in $(sed -n 's/^ *\(productIcon\|productLogo\|productWelcome\): *//p' "$CB/branding.desc" | sort -u); do

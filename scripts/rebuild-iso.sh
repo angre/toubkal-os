@@ -57,7 +57,9 @@ cp "$REPO/config/packages.chroot/toubkal-artwork_1.0.0_all.deb" "$ROOTFS/tmp/"
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin dpkg -i /tmp/toubkal-artwork_1.0.0_all.deb
 rm -f "$ROOTFS/tmp/toubkal-artwork_1.0.0_all.deb"
 # Toubkal-Light (default) and Toubkal-Dark themes shipped in config/includes.chroot.
-chmod 0755 "$ROOTFS/usr/bin/toubkal-apply-light-theme" "$ROOTFS/usr/bin/toubkal-apply-dark-theme"
+chmod 0755 "$ROOTFS/usr/bin/toubkal-apply-light-theme" "$ROOTFS/usr/bin/toubkal-apply-dark-theme" "$ROOTFS/usr/bin/toubkal-theme-chooser"
+# Older builds shipped gtk-3.0/settings.ini in the themes, which freezes GTK 3 apps.
+rm -f "$ROOTFS"/usr/share/themes/Toubkal-{Light,Dark}/gtk-3.0/settings.ini
 for icons in Toubkal-Light Toubkal-Dark hicolor; do
   chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin gtk-update-icon-cache -q -f -t "/usr/share/icons/$icons" || true
 done
@@ -69,7 +71,7 @@ for path in dev dev/pts proc sys run; do
   mkdir -p "$ROOTFS/$path"
   mountpoint -q "$ROOTFS/$path" || mount --bind "/$path" "$ROOTFS/$path"
 done
-chroot "$ROOTFS" env DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin apt-get install -y -qq lightdm-gtk-greeter
+chroot "$ROOTFS" env DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin apt-get install -y -qq lightdm-gtk-greeter python3-gi gir1.2-gtk-3.0
 cleanup_mounts
 
 # User-visible operating-system identity. The GNU/Linux package base remains intact.

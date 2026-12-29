@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Thèmes Toubkal
+Name[en]=Toubkal themes
+Name[ar]=سمات توبقال
+GenericName=Aperçu et choix du thème
+Comment=Comparer Toubkal-Light et Toubkal-Dark avant de les appliquer
+Comment[en]=Compare Toubkal-Light and Toubkal-Dark before applying them
+Exec=toubkal-theme-chooser
+Icon=distributor-logo-toubkal
+Terminal=false
+StartupNotify=true
+Categories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;
+Keywords=thème;theme;apparence;sombre;clair;dark;light;toubkal;

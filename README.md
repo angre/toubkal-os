@@ -43,7 +43,21 @@ Toubkal-Dark est le thème sombre « nuit de l'Atlas », installé à côté de 
 | Démarrage Plymouth | `/usr/share/plymouth/themes/toubkal-dark` |
 | Dock Plank | `/usr/share/plank/themes/Toubkal-Dark` |
 
-Basculer entre les thèmes : menu **Paramètres → Thème Toubkal sombre / Thème Toubkal clair**, ou en terminal `toubkal-apply-dark-theme` et `toubkal-apply-light-theme`. Écran de démarrage sombre (administrateur) : `sudo plymouth-set-default-theme -R toubkal-dark`. La validation (`make validate`) contrôle les deux thèmes.
+Basculer entre les thèmes : **Paramètres → Thèmes Toubkal** (aperçu comparatif, voir ci-dessous), menu **Paramètres → Thème Toubkal sombre / Thème Toubkal clair**, ou en terminal `toubkal-apply-dark-theme` et `toubkal-apply-light-theme`. Écran de démarrage sombre (administrateur) : `sudo plymouth-set-default-theme -R toubkal-dark`. La validation (`make validate`) contrôle les deux thèmes.
+
+### Aperçu comparatif dans les Paramètres / Theme comparison in Settings
+
+**Paramètres → Thèmes Toubkal** (Gestionnaire de paramètres Xfce, section Personnel, ou commande `toubkal-theme-chooser`) affiche Toubkal-Light et Toubkal-Dark côte à côte avant toute modification : aperçu du bureau (cliquable pour l'agrandir), palette de couleurs avec codes hexadécimaux, tableau comparatif (fond d'écran, accent, panneau, démarrage) et badge « Thème actuel ». On choisit un thème, puis « Appliquer » demande une confirmation avant de lancer `toubkal-apply-light-theme` ou `toubkal-apply-dark-theme` ; le bouton est désactivé pour le thème déjà actif. `toubkal-theme-chooser --list` affiche les thèmes en terminal.
+
+| Élément | Emplacement |
+|---|---|
+| Application (Python 3 + GTK 3) | `/usr/bin/toubkal-theme-chooser` |
+| Entrée des Paramètres | `/usr/share/applications/toubkal-theme-chooser.desktop` |
+| Aperçus 960×540 | `/usr/share/toubkal/theme-previews/toubkal-light.png`, `toubkal-dark.png` |
+
+`rebuild-iso.sh` installe `python3-gi` et `gir1.2-gtk-3.0`, et `make validate` contrôle l'application, l'entrée des Paramètres et les aperçus.
+
+**Correctif GTK 3.** Les fichiers `gtk-3.0/settings.ini` des thèmes faisaient se figer les applications GTK 3 au chargement du thème ; ils sont supprimés (la validation échoue s'ils réapparaissent). Les fonds de fenêtres, boutons principaux, cases et interrupteurs utilisent désormais bien les couleurs Toubkal au lieu de celles d'Adwaita.
 
 ## Construction de l'ISO / Building the ISO / بناء النظام
 
