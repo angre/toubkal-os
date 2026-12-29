@@ -51,6 +51,11 @@ cp -a "$REPO/config/includes.chroot/." "$ROOTFS/"
 cp "$REPO/config/packages.chroot/toubkal-artwork_1.0.0_all.deb" "$ROOTFS/tmp/"
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin dpkg -i /tmp/toubkal-artwork_1.0.0_all.deb
 rm -f "$ROOTFS/tmp/toubkal-artwork_1.0.0_all.deb"
+# Toubkal-Light: new default theme shipped in config/includes.chroot.
+chmod 0755 "$ROOTFS/usr/bin/toubkal-apply-light-theme"
+for icons in Toubkal-Light hicolor; do
+  chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin gtk-update-icon-cache -q -f -t "/usr/share/icons/$icons" || true
+done
 
 # Use the lightweight GTK greeter instead of Unity Greeter, which can remain
 # black on machines without usable OpenGL acceleration.
@@ -100,21 +105,21 @@ export BUILD_SYSTEM="ToubkalOS"
 export FLAVOUR="ToubkalOS"
 EOF
 
-# Apply the Atlas theme automatically in the live desktop session.
+# Apply the Toubkal-Light theme automatically in the live desktop session.
 mkdir -p "$ROOTFS/etc/xdg/autostart"
 cat > "$ROOTFS/etc/xdg/autostart/toubkal-atlas.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=ToubkalOS Atlas Theme
-Comment=Apply the ToubkalOS desktop identity
-Exec=/usr/bin/toubkal-apply-theme
+Name=ToubkalOS Light Theme
+Comment=Apply the ToubkalOS Toubkal-Light desktop identity
+Exec=/usr/bin/toubkal-apply-light-theme
 NoDisplay=true
 X-XFCE-Autostart-Enabled=true
 EOF
 
 # Give Calamares a ToubkalOS identity instead of its generic branding.
 mkdir -p "$ROOTFS/usr/share/calamares/branding/toubkalos"
-cp "$ROOTFS/usr/share/plymouth/themes/toubkal-logo/logo.png" "$ROOTFS/usr/share/calamares/branding/toubkalos/logo.png"
+cp "$REPO/config/includes.chroot/usr/share/calamares/branding/toubkalos/logo.png" "$ROOTFS/usr/share/calamares/branding/toubkalos/logo.png"
 cat > "$ROOTFS/usr/share/calamares/branding/toubkalos/branding.desc" <<'EOF'
 ---
 componentName: toubkalos
@@ -142,10 +147,10 @@ images:
     productLogo: logo.png
     productWelcome: logo.png
 style:
-    SidebarBackground: "#181513"
-    SidebarText: "#FFFFFF"
+    SidebarBackground: "#FFFFFF"
+    SidebarText: "#1F2328"
     SidebarTextCurrent: "#FFFFFF"
-    SidebarBackgroundCurrent: "#A43B2A"
+    SidebarBackgroundCurrent: "#C1272D"
 slideshow: [ "logo.png" ]
 slideshowAPI: 2
 EOF
@@ -174,11 +179,11 @@ if [ -n "$OVERLAY_ZST" ]; then
 fi
 cat > "$ROOTFS/etc/plymouth/plymouthd.conf" <<'EOF'
 [Daemon]
-Theme=toubkal-logo
+Theme=toubkal-light
 ShowDelay=0
 EOF
-chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/toubkal-logo/toubkal-logo.plymouth 100
-chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --set default.plymouth /usr/share/plymouth/themes/toubkal-logo/toubkal-logo.plymouth
+chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/toubkal-light/toubkal-light.plymouth 100
+chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --set default.plymouth /usr/share/plymouth/themes/toubkal-light/toubkal-light.plymouth
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth /usr/share/plymouth/themes/text/text.plymouth 100
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --set text.plymouth /usr/share/plymouth/themes/text/text.plymouth
 for path in dev dev/pts proc sys run; do

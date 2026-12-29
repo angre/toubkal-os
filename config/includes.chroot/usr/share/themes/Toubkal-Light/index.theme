@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Toubkal-Light
+Comment=Thème clair officiel Toubkal OS — blanc, rouge Toubkal et vert Atlas
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Toubkal-Light
+MetacityTheme=Toubkal-Light
+IconTheme=Toubkal-Light
+CursorTheme=DMZ-White
+ButtonLayout=:minimize,maximize,close

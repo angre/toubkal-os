@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=ToubkalOS Atlas Theme
-Comment=Apply the ToubkalOS desktop identity
-Exec=/usr/bin/toubkal-apply-theme
+Name=ToubkalOS Light Theme
+Comment=Apply the ToubkalOS Toubkal-Light desktop identity
+Exec=/usr/bin/toubkal-apply-light-theme
 NoDisplay=true
 X-XFCE-Autostart-Enabled=true

@@ -1,0 +1,2 @@
+gtk-color-scheme = "bg_color:#FFFFFF\nfg_color:#1F2328\nbase_color:#FFFFFF\ntext_color:#1F2328\nselected_bg_color:#C1272D\nselected_fg_color:#FFFFFF"
+include "/usr/share/themes/Arc/gtk-2.0/gtkrc"

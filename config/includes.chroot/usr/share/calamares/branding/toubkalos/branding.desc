@@ -24,9 +24,9 @@ images:
     productLogo: logo.png
     productWelcome: logo.png
 style:
-    SidebarBackground: "#181513"
-    SidebarText: "#FFFFFF"
+    SidebarBackground: "#FFFFFF"
+    SidebarText: "#1F2328"
     SidebarTextCurrent: "#FFFFFF"
-    SidebarBackgroundCurrent: "#A43B2A"
+    SidebarBackgroundCurrent: "#C1272D"
 slideshow: [ "logo.png" ]
 slideshowAPI: 2

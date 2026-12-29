@@ -15,6 +15,20 @@ Toubkal OS is an open source GNU/Linux operating system based on Ubuntu 24.04 LT
 - **Multilingue / Multilingual / تعدد اللغات** : Prise en charge native du Français, de l'Anglais et de l'Arabe.
 - **Outils de développement / Developer Tools / أدوات التطوير** : Make, live-build, debootstrap et outils essentiels.
 
+## Thème Toubkal-Light / Toubkal-Light theme / سمة توبقال الفاتحة
+
+Toubkal-Light est le thème par défaut : fond blanc, accents rouge Toubkal (#C1272D) et vert Atlas (#006233), logo officiel partout (écran de démarrage Plymouth, écran de connexion, fond d'écran, menu, installeur Calamares).
+
+| Élément | Emplacement |
+| --- | --- |
+| GTK 3/4 + Xfwm4 + panneau | `/usr/share/themes/Toubkal-Light` |
+| Icônes avec le logo | `/usr/share/icons/Toubkal-Light` |
+| Fond d'écran | `/usr/share/backgrounds/toubkal/toubkal-light-4k.png` |
+| Démarrage Plymouth | `/usr/share/plymouth/themes/toubkal-light` |
+| Dock Plank | `/usr/share/plank/themes/Toubkal-Light` |
+
+Appliquer le thème dans une session : `toubkal-apply-light-theme`. L'ancien thème Toubkal-Atlas-Light reste installé.
+
 ## Construction de l'ISO / Building the ISO / بناء النظام
 
 La construction répare et personnalise une ISO de base, synchronise le noyau avec les modules et génère une image hybride BIOS/UEFI.

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Toubkal Light
+Description=Écran de démarrage clair Toubkal OS avec le logo officiel
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/toubkal-light
+ScriptFile=/usr/share/plymouth/themes/toubkal-light/toubkal-light.script

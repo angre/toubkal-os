@@ -1,0 +1,30 @@
+#!/bin/bash
+# Applique le thème Toubkal-Light dans la session Xfce courante.
+set -euo pipefail
+if [ "$(id -u)" -eq 0 ]; then
+ echo "Exécutez cette commande dans votre session Xfce, sans sudo." >&2
+ exit 1
+fi
+command -v xfconf-query >/dev/null || { echo "Une session Xfce est nécessaire." >&2; exit 1; }
+set_string() {
+ local channel="$1" property="$2" value="$3"
+ if xfconf-query -c "$channel" -p "$property" >/dev/null 2>&1; then
+  xfconf-query -c "$channel" -p "$property" -s "$value"
+ else
+  xfconf-query -c "$channel" -p "$property" -n -t string -s "$value"
+ fi
+}
+WALL=/usr/share/backgrounds/toubkal/toubkal-light-4k.png
+set_string xsettings /Net/ThemeName Toubkal-Light
+set_string xsettings /Net/IconThemeName Toubkal-Light
+set_string xfwm4 /general/theme Toubkal-Light
+set_string xfwm4 /general/button_layout 'O|HMC'
+# Fond d'écran sur tous les écrans et espaces de travail connus
+for prop in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$' || true); do
+ xfconf-query -c xfce4-desktop -p "$prop" -s "$WALL"
+done
+set_string xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image "$WALL"
+if command -v gsettings >/dev/null && gsettings list-schemas | grep -qx net.launchpad.plank.dock.settings; then
+ gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ theme Toubkal-Light || true
+fi
+echo "Thème Toubkal-Light appliqué."
