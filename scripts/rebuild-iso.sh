@@ -137,9 +137,6 @@ for path in dev dev/pts proc sys run; do
   mountpoint -q "$ROOTFS/$path" || mount --bind "/$path" "$ROOTFS/$path"
 done
 CHROOT_ENV=(env DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin)
-# La liste ToubkalOS duplique les dépôts Ubuntu déjà présents : la vider
-# supprime les avertissements APT "configured multiple times".
-[ -f "$ROOTFS/etc/apt/sources.list.d/ubuntu.list" ] && : > "$ROOTFS/etc/apt/sources.list.d/ubuntu.list"
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get update -qq
 # The base image can contain a stale lightdm-greeter alternative. The greeter
 # postinst only registers this alternative, so clear the old state first.
