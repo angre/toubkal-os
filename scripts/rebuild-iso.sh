@@ -6,7 +6,7 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BUILD=${BUILD_DIR:-$REPO/.build/toubkalos}
 ROOTFS="$BUILD/rootfs"
 ISO="$BUILD/iso"
-OUT=${OUTPUT:-$REPO/ToubkalOS-1.1-Atlas.iso}
+OUT=${OUTPUT:-$REPO/ToubkalOS-1.0-Atlas.iso}
 BASE_ISO=${BASE_ISO:-https://github.com/angre/toubkal-os/releases/download/v1.0/Toubkal-OS-V3-Fixed.iso}
 VOLUME=TOUBKALOS
 
@@ -258,7 +258,7 @@ ShowDelay=0
 EOF
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/toubkal-dark/toubkal-dark.plymouth 100
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --set default.plymouth /usr/share/plymouth/themes/toubkal-dark/toubkal-dark.plymouth
-chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/usr/sbin:/bin update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth /usr/share/plymouth/themes/text/text.plymouth 100
+chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth /usr/share/plymouth/themes/text/text.plymouth 100
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --set text.plymouth /usr/share/plymouth/themes/text/text.plymouth
 for path in dev dev/pts proc sys run; do
   mkdir -p "$ROOTFS/$path"
