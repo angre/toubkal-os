@@ -23,7 +23,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends             curl xorriso squashfs-tools zstd             grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed             syslinux-common syslinux-utils isolinux mtools dosfstools
 
       - name: Build hybrid ISO
-        run: make
+        # rebuild-iso.sh needs root: unsquashfs device nodes/xattrs, bind mounts, chroot, initramfs
+        run: sudo make
 
       - name: Upload ISO and checksum to release v1.0
         env:
