@@ -11,8 +11,8 @@ set -uo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 ROOT="$REPO/config/includes.chroot"
 DEB="$REPO/config/packages.chroot/toubkal-artwork_1.0.0_all.deb"
-THEMES="Toubkal-Light Toubkal-Dark"   # Toubkal-Light reste le thème par défaut
-THEME=Toubkal-Light
+THEMES="Toubkal-Light Toubkal-Dark"
+THEME=Toubkal-Dark   # Thème sombre par défaut
 
 ERRORS=0; WARNINGS=0; CHECKS=0
 if [ -t 1 ]; then R=$'\e[31m'; G=$'\e[32m'; Y=$'\e[33m'; B=$'\e[1m'; N=$'\e[0m'; else R= G= Y= B= N=; fi
@@ -50,7 +50,16 @@ need_png() { # vérifie la signature PNG et, si possible, les dimensions attendu
     [ "$wh" = "$2" ] || fail "taille inattendue pour $(rel "$1") : $wh au lieu de $2"
   fi
 }
-need_exec() { need_file "$1" && { [ -x "$1" ] || fail "non exécutable : $(rel "$1") (chmod +x)"; }; }
+need_exec() {
+  need_file "$1" || return 0
+  if [ -x "$1" ]; then return 0; fi
+  # Certains espaces de travail ne conservent pas le bit exécutable : le mode
+  # Git reste alors la source de vérité pour les fichiers déjà suivis.
+  local relpath mode
+  relpath=${1#$REPO/}
+  mode=$(git -C "$REPO" ls-files -s -- "$relpath" 2>/dev/null | awk 'NR==1 {print $1}')
+  [ "$mode" = 100755 ] || fail "non exécutable : $(rel "$1") (chmod +x)"
+}
 
 # Un chemin absolu du système cible (ex. /usr/share/...) doit exister soit
 # dans config/includes.chroot, soit dans le paquet toubkal-artwork.
@@ -134,7 +143,7 @@ for th in $THEMES; do
   done
 done
 th=$(sed -n 's/^Theme=//p' "$ROOT/etc/plymouth/plymouthd.conf" 2>/dev/null)
-[ "$th" = toubkal-light ] && ok "plymouthd.conf : Theme=toubkal-light" || fail "plymouthd.conf : Theme=$th (attendu toubkal-light)"
+[ "$th" = toubkal-dark ] && ok "plymouthd.conf : Theme=toubkal-dark" || fail "plymouthd.conf : Theme=$th (attendu toubkal-dark)"
 
 section "Références dans la configuration"
 X="$ROOT/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml"
@@ -193,9 +202,40 @@ for img in $(sed -n 's/^ *\(productIcon\|productLogo\|productWelcome\): *//p' "$
   need_png "$CB/$img" "" "branding.desc Calamares"
 done
 need_exec "$REPO/config/hooks/live/0100-set-plymouth-theme.chroot"
-grep -q 'toubkal-light' "$REPO/config/hooks/live/0100-set-plymouth-theme.chroot" && ok "hook Plymouth sélectionne toubkal-light" || fail "le hook 0100 ne sélectionne pas toubkal-light"
-for v in $(grep -o '/usr/share/plymouth/themes/toubkal-light/[^ "]*' "$REPO/scripts/rebuild-iso.sh" | sort -u); do need_target "$v" rebuild-iso.sh; done
+grep -q 'toubkal-dark' "$REPO/config/hooks/live/0100-set-plymouth-theme.chroot" && ok "hook Plymouth sélectionne toubkal-dark" || fail "le hook 0100 ne sélectionne pas toubkal-dark"
+for v in $(grep -o '/usr/share/plymouth/themes/toubkal-dark/[^ "]*' "$REPO/scripts/rebuild-iso.sh" | sort -u); do need_target "$v" rebuild-iso.sh; done
 need_file "$DEB" "paquet toubkal-artwork installé par rebuild-iso.sh"
+
+section "Bureau multilingue, navigateur et installateur"
+for f in \
+  /usr/bin/toubkal-installer \
+  /usr/bin/toubkal-auto-installer \
+  /usr/share/applications/toubkal-installer.desktop \
+  /etc/skel/Desktop/install-toubkalos.desktop \
+  /etc/xdg/autostart/toubkal-installer.desktop \
+  /etc/default/keyboard \
+  /etc/default/locale \
+  /etc/locale.gen \
+  /etc/xdg/xfce4/helpers.rc \
+  /etc/skel/.config/xfce4/helpers.rc \
+  /etc/skel/.config/mimeapps.list \
+  /etc/skel/.mozilla/firefox/profiles.ini \
+  /etc/skel/.mozilla/firefox/toubkal.default/user.js; do
+  need_file "$ROOT$f"
+done
+for script in toubkal-installer toubkal-auto-installer; do
+  sh -n "$ROOT/usr/bin/$script" && ok "$script : syntaxe valide" || fail "$script : erreur de syntaxe shell"
+done
+grep -q '^Exec=/usr/bin/toubkal-installer$' "$ROOT/usr/share/applications/toubkal-installer.desktop" && ok "lanceur Calamares correct" || fail "toubkal-installer.desktop : Exec incorrect"
+grep -q '^Name\[ar\]=' "$ROOT/usr/share/applications/toubkal-installer.desktop" && ok "lanceur d'installation traduit en arabe" || fail "nom arabe absent du lanceur d'installation"
+grep -q '^XKBLAYOUT="fr,ara,us"$' "$ROOT/etc/default/keyboard" && ok "claviers français, arabe et anglais" || fail "configuration des claviers incorrecte"
+grep -q '^ar_MA.UTF-8 UTF-8$' "$ROOT/etc/locale.gen" && ok "locale ar_MA.UTF-8" || fail "locale ar_MA.UTF-8 absente"
+grep -q '^WebBrowser=firefox$' "$ROOT/etc/xdg/xfce4/helpers.rc" && ok "Firefox navigateur par défaut" || fail "Firefox n'est pas le navigateur Xfce par défaut"
+grep -q 'firefox-locale-ar' "$REPO/scripts/rebuild-iso.sh" && ok "traduction arabe de Firefox installée au build" || fail "firefox-locale-ar absent du build"
+grep -q 'calamares-settings-lubuntu' "$REPO/scripts/rebuild-iso.sh" && ok "séquence Calamares Ubuntu complète au build" || fail "configuration Calamares Ubuntu absente du build"
+for entry in 'toubkal-install' 'locale=ar_MA.UTF-8' 'locale=fr_FR.UTF-8'; do
+  grep -q "$entry" "$REPO/config/bootloaders/grub-pc/grub.cfg" && ok "menu GRUB : $entry" || fail "menu GRUB incomplet : $entry"
+done
 
 echo
 if [ "$ERRORS" -eq 0 ]; then
