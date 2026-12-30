@@ -9,6 +9,10 @@ ISO="$BUILD/iso"
 OUT=${OUTPUT:-$REPO/ToubkalOS-1.0-Atlas.iso}
 BASE_ISO=${BASE_ISO:-https://github.com/angre/toubkal-os/releases/download/v1.0/Toubkal-OS-V3-Fixed.iso}
 VOLUME=TOUBKALOS
+mkdir -p "$BUILD"
+BUILD_LOG="$BUILD/build.log"
+: > "$BUILD_LOG"
+exec > >(tee -a "$BUILD_LOG") 2>&1
 SUMMARY_FILE=${GITHUB_STEP_SUMMARY:-}
 if [ -z "$SUMMARY_FILE" ]; then
   for candidate in /home/runner/work/_temp/_runner_file_commands/step_summary_*; do
@@ -27,6 +31,10 @@ build_error() {
   local line=$1 rc=$2 command=$3
   echo "ÉCHEC : $CURRENT_STAGE (ligne $line, code $rc) : $command" >&2
   echo "::error title=Échec — $CURRENT_STAGE::Ligne $line, code $rc, commande : $command"
+  local detail
+  detail=$(tail -n 80 "$BUILD_LOG" 2>/dev/null | tr -d '\r' | sed 's/%/%25/g')
+  detail=${detail//$'\n'/%0A}
+  echo "::error title=Journal — $CURRENT_STAGE::$detail"
   if [ -n "${SUMMARY_FILE:-}" ]; then
     {
       echo "## Échec du build ToubkalOS"
@@ -126,8 +134,7 @@ for path in dev dev/pts proc sys run; do
 done
 CHROOT_ENV=(env DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin)
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get update -qq
-APT_SYSTEM_LOG="$BUILD/apt-system.log"
-if ! chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y \
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y \
   ca-certificates curl gnupg software-properties-common \
   lightdm-gtk-greeter python3-gi gir1.2-gtk-3.0 \
   locales language-pack-ar language-pack-ar-base \
@@ -136,13 +143,7 @@ if ! chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y \
   language-pack-gnome-fr language-pack-gnome-fr-base \
   libreoffice-l10n-ar libreoffice-l10n-fr hunspell-ar \
   fonts-noto-core fonts-noto-ui-core fonts-kacst-one fonts-hosny-amiri \
-  xfce4-xkb-plugin policykit-1 >"$APT_SYSTEM_LOG" 2>&1; then
-  cat "$APT_SYSTEM_LOG"
-  grep -E '^(E:|W:|dpkg:|.*No space|.*Unable to|.*unmet dependencies)' "$APT_SYSTEM_LOG" | tail -n 30 |
-    while IFS= read -r line; do echo "::error title=APT système::$line"; done
-  exit 1
-fi
-cat "$APT_SYSTEM_LOG"
+  xfce4-xkb-plugin policykit-1
 
 # Ubuntu's firefox package is only a Snap transition. Use the maintained
 # Mozilla Team native .deb and prevent APT from putting the Snap stub back.
