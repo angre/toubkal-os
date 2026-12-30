@@ -22,6 +22,11 @@ done
 for module in menu.c32 libcom32.c32 libutil.c32; do
   [ -f "/usr/lib/syslinux/modules/bios/$module" ] || { echo "Missing SYSLINUX module: $module" >&2; exit 1; }
 done
+# Some GitHub contents API writes preserve the text but not the executable bit.
+# Restore it before validation; the same files are chmodded again in the rootfs.
+chmod 0755 \
+  "$REPO/config/includes.chroot/usr/bin/toubkal-theme-chooser" \
+  "$REPO/config/hooks/live/0100-set-plymouth-theme.chroot"
 # Stop before any download or extraction if the Toubkal-Light/Toubkal-Dark themes, icons,
 # wallpapers or any referenced file is missing.
 if [ "${SKIP_THEME_VALIDATION:-0}" != 1 ]; then
