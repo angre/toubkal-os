@@ -677,3 +677,5 @@ xorriso -as mkisofs \
 
 sha256sum "$OUT" | tee "$OUT.sha256"
 ls -lh "$OUT" "$OUT.sha256"
+
+# Build final v1.1 : inclut les animations Plymouth corrigées (SetPosition).
