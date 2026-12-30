@@ -1,4 +1,3 @@
-# ToubkalOS 1.1 Atlas - republication de l'asset (supprimé de la release par erreur)
 #!/usr/bin/env bash
 set -Eeuo pipefail
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
