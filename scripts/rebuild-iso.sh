@@ -9,6 +9,27 @@ ISO="$BUILD/iso"
 OUT=${OUTPUT:-$REPO/ToubkalOS-1.0-Atlas.iso}
 BASE_ISO=${BASE_ISO:-https://github.com/angre/toubkal-os/releases/download/v1.0/Toubkal-OS-V3-Fixed.iso}
 VOLUME=TOUBKALOS
+CURRENT_STAGE=initialisation
+stage() {
+  CURRENT_STAGE="$*"
+  echo "==> $CURRENT_STAGE"
+  [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "Étape : $CURRENT_STAGE" >> "$GITHUB_STEP_SUMMARY"
+}
+build_error() {
+  local line=$1 rc=$2 command=$3
+  echo "ÉCHEC : $CURRENT_STAGE (ligne $line, code $rc) : $command" >&2
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    {
+      echo "## Échec du build ToubkalOS"
+      echo "- Étape : \`$CURRENT_STAGE\`"
+      echo "- Ligne : \`$line\`"
+      echo "- Code : \`$rc\`"
+      echo "- Commande : \`$command\`"
+    } >> "$GITHUB_STEP_SUMMARY"
+  fi
+  exit "$rc"
+}
+trap 'rc=$?; cmd=$BASH_COMMAND; build_error "$LINENO" "$rc" "$cmd"' ERR
 
 for tool in xorriso unsquashfs mksquashfs chroot grub-mkimage grub-file zstd mkfs.vfat mmd mcopy curl; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Missing required tool: $tool" >&2; exit 1; }
@@ -22,6 +43,11 @@ done
 for module in menu.c32 libcom32.c32 libutil.c32; do
   [ -f "/usr/lib/syslinux/modules/bios/$module" ] || { echo "Missing SYSLINUX module: $module" >&2; exit 1; }
 done
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+  stage "libération de l’espace disque du runner"
+  rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+  df -h /
+fi
 # Some GitHub contents API writes preserve the text but not the executable bit.
 # Restore it before validation; the same files are chmodded again in the rootfs.
 chmod 0755 \
@@ -30,11 +56,13 @@ chmod 0755 \
 # Stop before any download or extraction if the Toubkal-Light/Toubkal-Dark themes, icons,
 # wallpapers or any referenced file is missing.
 if [ "${SKIP_THEME_VALIDATION:-0}" != 1 ]; then
+  stage "validation des thèmes et de la configuration"
   "$REPO/scripts/validate-theme.sh" || { echo "Theme validation failed: ISO build aborted." >&2; exit 1; }
 fi
 mkdir -p "$BUILD"
 
 # Use a local ISO path or download the base ISO once.
+stage "téléchargement de l’ISO de base"
 if [ -f "$BASE_ISO" ]; then
   cp -f "$BASE_ISO" "$BUILD/original.iso"
 elif [ ! -s "$BUILD/original.iso" ]; then
@@ -42,6 +70,7 @@ elif [ ! -s "$BUILD/original.iso" ]; then
 fi
 
 # Extract only on the first run; subsequent builds reuse the working tree.
+stage "extraction du système live"
 if [ ! -d "$ROOTFS" ] || [ ! -d "$ISO/casper" ]; then
   rm -rf "$ROOTFS" "$ISO"
   mkdir -p "$ISO"
@@ -80,6 +109,7 @@ for icons in Toubkal-Light Toubkal-Dark hicolor; do
 done
 
 # Install native applications, complete Arabic/French locales and Calamares.
+stage "installation des langues et des paquets système"
 cp --remove-destination /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
 for path in dev dev/pts proc sys run; do
   mkdir -p "$ROOTFS/$path"
@@ -110,7 +140,12 @@ Package: firefox*
 Pin: release o=Ubuntu
 Pin-Priority: -1
 EOF
-chroot "$ROOTFS" "${CHROOT_ENV[@]}" add-apt-repository -y ppa:mozillateam/ppa
+stage "installation de Firefox natif et de ses traductions"
+# add-apt-repository reads /etc/lsb-release, which intentionally says "atlas".
+# Add the PPA without updating, then force its actual Ubuntu Noble suite.
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" add-apt-repository -y -n ppa:mozillateam/ppa
+find "$ROOTFS/etc/apt/sources.list.d" -maxdepth 1 -type f -iname '*mozillateam*' \
+  -exec sed -i -E 's/\batlas\b/noble/g' {} +
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get update -qq
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y -qq firefox firefox-locale-ar firefox-locale-fr
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" update-alternatives --set x-www-browser /usr/bin/firefox || true
@@ -118,6 +153,7 @@ chroot "$ROOTFS" "${CHROOT_ENV[@]}" update-alternatives --set gnome-www-browser 
 
 # Use Ubuntu's complete, maintained Calamares module sequence rather than the
 # old generic "install" step. Branding is applied below without changing jobs.
+stage "installation et contrôle de Calamares"
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y -qq \
   -o Dpkg::Options::=--force-confnew \
   calamares calamares-settings-ubuntu-common calamares-settings-lubuntu \
@@ -180,6 +216,7 @@ EOF
 
 # Hard acceptance checks: do not ship an ISO with a broken browser, missing
 # Arabic support, a light default desktop or an incomplete installer sequence.
+stage "contrôles bloquants Firefox, arabe, thème sombre et installateur"
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin firefox --version
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin dpkg-query -W \
   firefox firefox-locale-ar firefox-locale-fr calamares \
@@ -240,6 +277,7 @@ if [ -f "$ROOTFS/etc/calamares/settings.conf" ]; then
 fi
 
 # Select the ToubkalOS boot animation and regenerate the matching initramfs.
+stage "génération de l’initramfs et des fichiers de démarrage"
 mkdir -p "$ROOTFS/etc/plymouth"
 cat >> "$ROOTFS/etc/initramfs-tools/modules" <<'EOF'
 overlay
@@ -418,6 +456,7 @@ mcopy -i "$EFI_IMG" "$ISO/EFI/BOOT/grub.cfg" ::/EFI/BOOT/grub.cfg
 mcopy -i "$EFI_IMG" "$ISO/EFI/ubuntu/grub.cfg" ::/EFI/ubuntu/grub.cfg
 
 # Compress the repaired live filesystem.
+stage "compression du système de fichiers SquashFS"
 rm -f "$ISO/casper/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO/casper/filesystem.squashfs" \
   -noappend -comp zstd -Xcompression-level 12 -b 1M -processors 4 -no-progress
@@ -429,6 +468,7 @@ mksquashfs "$ROOTFS" "$ISO/casper/filesystem.squashfs" \
 )
 
 # Produce a hybrid ISO suitable for CD, USB, legacy BIOS and UEFI firmware.
+stage "génération de l’ISO hybride BIOS/UEFI"
 mkdir -p "$(dirname "$OUT")"
 rm -f "$OUT"
 xorriso -as mkisofs \
