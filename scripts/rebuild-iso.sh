@@ -267,6 +267,8 @@ EOF
 # Hard acceptance checks: do not ship an ISO with a broken browser, missing
 # Arabic support, a light default desktop or an incomplete installer sequence.
 stage "contrôles bloquants Firefox, arabe, thème sombre et installateur"
+# Firefox locates its application directory through /proc/self/exe.
+mountpoint -q "$ROOTFS/proc" || mount --bind /proc "$ROOTFS/proc"
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin sh -c 'ls -l /usr/bin/firefox; readlink -f /usr/bin/firefox; ls -ld /usr/lib/firefox /usr/lib/firefox/firefox 2>/dev/null || true'
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/firefox --version
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin dpkg-query -W \
