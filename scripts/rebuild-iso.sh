@@ -6,7 +6,7 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BUILD=${BUILD_DIR:-$REPO/.build/toubkalos}
 ROOTFS="$BUILD/rootfs"
 ISO="$BUILD/iso"
-OUT=${OUTPUT:-$REPO/ToubkalOS-1.0-Atlas.iso}
+OUT=${OUTPUT:-$REPO/ToubkalOS-1.1-Atlas.iso}
 BASE_ISO=${BASE_ISO:-https://github.com/angre/toubkal-os/releases/download/v1.0/Toubkal-OS-V3-Fixed.iso}
 VOLUME=TOUBKALOS
 
@@ -19,6 +19,9 @@ done
 [ -f /usr/lib/grub/i386-pc/cdboot.img ] || { echo "Missing cdboot.img (install grub-pc-bin)." >&2; exit 1; }
 [ -f /usr/lib/ISOLINUX/isolinux.bin ] || { echo "Missing isolinux.bin (install isolinux)." >&2; exit 1; }
 [ -f /usr/lib/syslinux/modules/bios/ldlinux.c32 ] || { echo "Missing ldlinux.c32 (install syslinux-common)." >&2; exit 1; }
+for module in menu.c32 libcom32.c32 libutil.c32; do
+  [ -f "/usr/lib/syslinux/modules/bios/$module" ] || { echo "Missing SYSLINUX module: $module" >&2; exit 1; }
+done
 # Stop before any download or extraction if the Toubkal-Light/Toubkal-Dark themes, icons,
 # wallpapers or any referenced file is missing.
 if [ "${SKIP_THEME_VALIDATION:-0}" != 1 ]; then
@@ -62,33 +65,72 @@ cp -a "$REPO/config/includes.chroot/." "$ROOTFS/"
 cp "$REPO/config/packages.chroot/toubkal-artwork_1.0.0_all.deb" "$ROOTFS/tmp/"
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin dpkg -i /tmp/toubkal-artwork_1.0.0_all.deb
 rm -f "$ROOTFS/tmp/toubkal-artwork_1.0.0_all.deb"
-# Toubkal-Light (default) and Toubkal-Dark themes shipped in config/includes.chroot.
-chmod 0755 "$ROOTFS/usr/bin/toubkal-apply-light-theme" "$ROOTFS/usr/bin/toubkal-apply-dark-theme" "$ROOTFS/usr/bin/toubkal-theme-chooser"
+# Toubkal-Dark (default) and Toubkal-Light themes shipped in config/includes.chroot.
+chmod 0755 "$ROOTFS/usr/bin/toubkal-apply-light-theme" "$ROOTFS/usr/bin/toubkal-apply-dark-theme" "$ROOTFS/usr/bin/toubkal-theme-chooser" "$ROOTFS/usr/bin/toubkal-installer" "$ROOTFS/usr/bin/toubkal-auto-installer"
+chmod 0755 "$ROOTFS/etc/skel/Desktop/install-toubkalos.desktop"
 # Older builds shipped gtk-3.0/settings.ini in the themes, which freezes GTK 3 apps.
 rm -f "$ROOTFS"/usr/share/themes/Toubkal-{Light,Dark}/gtk-3.0/settings.ini
 for icons in Toubkal-Light Toubkal-Dark hicolor; do
   chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin gtk-update-icon-cache -q -f -t "/usr/share/icons/$icons" || true
 done
 
-# Use the lightweight GTK greeter instead of Unity Greeter, which can remain
-# black on machines without usable OpenGL acceleration.
+# Install native applications, complete Arabic/French locales and Calamares.
 cp --remove-destination /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
 for path in dev dev/pts proc sys run; do
   mkdir -p "$ROOTFS/$path"
   mountpoint -q "$ROOTFS/$path" || mount --bind "/$path" "$ROOTFS/$path"
 done
-chroot "$ROOTFS" env DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin apt-get install -y -qq lightdm-gtk-greeter python3-gi gir1.2-gtk-3.0
+CHROOT_ENV=(env DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin)
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get update -qq
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y -qq \
+  ca-certificates curl gnupg software-properties-common \
+  lightdm-gtk-greeter python3-gi gir1.2-gtk-3.0 \
+  locales language-pack-ar language-pack-ar-base \
+  language-pack-gnome-ar language-pack-gnome-ar-base \
+  language-pack-fr language-pack-fr-base \
+  language-pack-gnome-fr language-pack-gnome-fr-base \
+  libreoffice-l10n-ar libreoffice-l10n-fr hunspell-ar \
+  fonts-noto-core fonts-noto-ui-core fonts-kacst-one fonts-hosny-amiri \
+  xfce4-xkb-plugin policykit-1
+
+# Ubuntu's firefox package is only a Snap transition. Use the maintained
+# Mozilla Team native .deb and prevent APT from putting the Snap stub back.
+mkdir -p "$ROOTFS/etc/apt/preferences.d"
+cat > "$ROOTFS/etc/apt/preferences.d/mozillateam-firefox" <<'EOF'
+Package: firefox*
+Pin: release o=LP-PPA-mozillateam
+Pin-Priority: 1001
+
+Package: firefox*
+Pin: release o=Ubuntu
+Pin-Priority: -1
+EOF
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" add-apt-repository -y ppa:mozillateam/ppa
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get update -qq
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y -qq firefox firefox-locale-ar firefox-locale-fr
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" update-alternatives --set x-www-browser /usr/bin/firefox || true
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" update-alternatives --set gnome-www-browser /usr/bin/firefox || true
+
+# Use Ubuntu's complete, maintained Calamares module sequence rather than the
+# old generic "install" step. Branding is applied below without changing jobs.
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y -qq \
+  -o Dpkg::Options::=--force-confnew \
+  calamares calamares-settings-ubuntu-common calamares-settings-lubuntu \
+  rsync squashfs-tools grub-pc-bin grub-efi-amd64-bin efibootmgr os-prober
+
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" locale-gen
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" fc-cache -f
 cleanup_mounts
 
 # User-visible operating-system identity. The GNU/Linux package base remains intact.
 cat > "$ROOTFS/usr/lib/os-release" <<'EOF'
 NAME="ToubkalOS"
-VERSION="1.0 (Atlas Edition)"
+VERSION="1.1 (Atlas Edition)"
 ID=toubkalos
 ID_LIKE=debian
-VERSION_ID="1.0"
+VERSION_ID="1.1"
 VERSION_CODENAME=atlas
-PRETTY_NAME="ToubkalOS 1.0 (Atlas Edition)"
+PRETTY_NAME="ToubkalOS 1.1 (Atlas Edition)"
 ANSI_COLOR="1;31"
 HOME_URL="https://github.com/angre/toubkal-os"
 SUPPORT_URL="https://github.com/angre/toubkal-os"
@@ -98,16 +140,16 @@ EOF
 ln -sfn ../usr/lib/os-release "$ROOTFS/etc/os-release"
 cat > "$ROOTFS/etc/lsb-release" <<'EOF'
 DISTRIB_ID=ToubkalOS
-DISTRIB_RELEASE=1.0
+DISTRIB_RELEASE=1.1
 DISTRIB_CODENAME=atlas
-DISTRIB_DESCRIPTION="ToubkalOS 1.0 (Atlas Edition)"
+DISTRIB_DESCRIPTION="ToubkalOS 1.1 (Atlas Edition)"
 EOF
 cat > "$ROOTFS/etc/issue" <<'EOF'
-ToubkalOS 1.0 (Atlas Edition) \n \l
+ToubkalOS 1.1 (Atlas Edition) \n \l
 
 EOF
 cat > "$ROOTFS/etc/issue.net" <<'EOF'
-ToubkalOS 1.0 (Atlas Edition)
+ToubkalOS 1.1 (Atlas Edition)
 EOF
 echo toubkalos > "$ROOTFS/etc/hostname"
 cat > "$ROOTFS/etc/casper.conf" <<'EOF'
@@ -118,17 +160,36 @@ export BUILD_SYSTEM="ToubkalOS"
 export FLAVOUR="ToubkalOS"
 EOF
 
-# Apply the Toubkal-Light theme automatically in the live desktop session.
+# Apply Toubkal-Dark automatically in every live desktop session, including
+# sessions whose previous user configuration still contains Toubkal-Light.
 mkdir -p "$ROOTFS/etc/xdg/autostart"
 cat > "$ROOTFS/etc/xdg/autostart/toubkal-atlas.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=ToubkalOS Light Theme
-Comment=Apply the ToubkalOS Toubkal-Light desktop identity
-Exec=/usr/bin/toubkal-apply-light-theme
+Name=ToubkalOS Dark Theme
+Comment=Apply the ToubkalOS Toubkal-Dark desktop identity
+Exec=/usr/bin/toubkal-apply-dark-theme
 NoDisplay=true
 X-XFCE-Autostart-Enabled=true
 EOF
+
+# Hard acceptance checks: do not ship an ISO with a broken browser, missing
+# Arabic support, a light default desktop or an incomplete installer sequence.
+chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin firefox --version
+chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin dpkg-query -W \
+  firefox firefox-locale-ar firefox-locale-fr calamares \
+  language-pack-ar-base language-pack-gnome-ar-base >/dev/null
+[ -x "$ROOTFS/usr/bin/calamares" ] || { echo "Calamares executable missing" >&2; exit 1; }
+[ -f "$ROOTFS/usr/share/applications/firefox.desktop" ] || { echo "Firefox launcher missing" >&2; exit 1; }
+[ -f "$ROOTFS/etc/skel/Desktop/install-toubkalos.desktop" ] || { echo "Installer desktop launcher missing" >&2; exit 1; }
+[ -d "$ROOTFS/usr/share/locale/ar" ] || { echo "Arabic translations missing" >&2; exit 1; }
+chroot "$ROOTFS" locale -a | grep -Ei '^ar_MA\.(utf8|UTF-8)$' >/dev/null || { echo "ar_MA.UTF-8 locale missing" >&2; exit 1; }
+grep -q 'Toubkal-Dark' "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml" || { echo "Dark theme is not the default" >&2; exit 1; }
+grep -q 'toubkal-apply-dark-theme' "$ROOTFS/etc/xdg/autostart/toubkal-atlas.desktop" || { echo "Dark autostart missing" >&2; exit 1; }
+grep -q '^WebBrowser=firefox$' "$ROOTFS/etc/xdg/xfce4/helpers.rc" || { echo "Firefox is not the default web helper" >&2; exit 1; }
+grep -q '^ *- unpackfs$' "$ROOTFS/etc/calamares/settings.conf" || { echo "Calamares unpackfs job missing" >&2; exit 1; }
+grep -q '^ *- bootloader$' "$ROOTFS/etc/calamares/settings.conf" || { echo "Calamares bootloader job missing" >&2; exit 1; }
+[ -f "$ROOTFS/etc/calamares/modules/unpackfs.conf" ] || { echo "Calamares unpackfs.conf missing" >&2; exit 1; }
 
 # Give Calamares a ToubkalOS identity instead of its generic branding.
 mkdir -p "$ROOTFS/usr/share/calamares/branding/toubkalos"
@@ -146,10 +207,10 @@ navigation: widget
 strings:
     productName: ToubkalOS
     shortProductName: ToubkalOS
-    version: "1.0"
-    shortVersion: "1.0"
-    versionedName: "ToubkalOS 1.0 (Atlas Edition)"
-    shortVersionedName: "ToubkalOS 1.0"
+    version: "1.1"
+    shortVersion: "1.1"
+    versionedName: "ToubkalOS 1.1 (Atlas Edition)"
+    shortVersionedName: "ToubkalOS 1.1"
     bootloaderEntryName: ToubkalOS
     productUrl: https://github.com/angre/toubkal-os
     supportUrl: https://github.com/angre/toubkal-os/issues
@@ -160,10 +221,10 @@ images:
     productLogo: logo.png
     productWelcome: logo.png
 style:
-    SidebarBackground: "#FFFFFF"
-    SidebarText: "#1F2328"
-    SidebarTextCurrent: "#FFFFFF"
-    SidebarBackgroundCurrent: "#C1272D"
+    SidebarBackground: "#0E1218"
+    SidebarText: "#E6EDF3"
+    SidebarTextCurrent: "#0E1218"
+    SidebarBackgroundCurrent: "#1FA35C"
 slideshow: [ "logo.png" ]
 slideshowAPI: 2
 EOF
@@ -192,12 +253,12 @@ if [ -n "$OVERLAY_ZST" ]; then
 fi
 cat > "$ROOTFS/etc/plymouth/plymouthd.conf" <<'EOF'
 [Daemon]
-Theme=toubkal-light
+Theme=toubkal-dark
 ShowDelay=0
 EOF
-chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/toubkal-light/toubkal-light.plymouth 100
-chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --set default.plymouth /usr/share/plymouth/themes/toubkal-light/toubkal-light.plymouth
-chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth /usr/share/plymouth/themes/text/text.plymouth 100
+chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/toubkal-dark/toubkal-dark.plymouth 100
+chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --set default.plymouth /usr/share/plymouth/themes/toubkal-dark/toubkal-dark.plymouth
+chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/usr/sbin:/bin update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth /usr/share/plymouth/themes/text/text.plymouth 100
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --set text.plymouth /usr/share/plymouth/themes/text/text.plymouth
 for path in dev dev/pts proc sys run; do
   mkdir -p "$ROOTFS/$path"
@@ -222,24 +283,44 @@ mkdir -p "$ISO/isolinux" "$ISO/boot/grub/i386-pc" "$ISO/boot/grub/x86_64-efi" "$
 # (usb-creator file-copy mode) which boots the stick via isolinux, not GRUB.
 cp /usr/lib/ISOLINUX/isolinux.bin "$ISO/isolinux/isolinux.bin"
 cp /usr/lib/syslinux/modules/bios/ldlinux.c32 "$ISO/isolinux/ldlinux.c32"
+cp /usr/lib/syslinux/modules/bios/menu.c32 "$ISO/isolinux/menu.c32"
+cp /usr/lib/syslinux/modules/bios/libcom32.c32 "$ISO/isolinux/libcom32.c32"
+cp /usr/lib/syslinux/modules/bios/libutil.c32 "$ISO/isolinux/libutil.c32"
 cat > "$ISO/isolinux/isolinux.cfg" <<'ISOEOF'
+UI menu.c32
 DEFAULT live
 PROMPT 0
-TIMEOUT 50
+TIMEOUT 100
+MENU TITLE ToubkalOS 1.1 Atlas - Boot Menu
 
 LABEL live
-  MENU LABEL Try ToubkalOS without installing
+  MENU LABEL Try ToubkalOS (Francais par defaut)
   KERNEL /casper/vmlinuz
-  APPEND boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS quiet splash ---
+  APPEND boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS locale=fr_FR.UTF-8 console-setup/layoutcode=fr quiet splash ---
+
+LABEL install
+  MENU LABEL Install ToubkalOS on disk
+  KERNEL /casper/vmlinuz
+  APPEND boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS locale=fr_FR.UTF-8 console-setup/layoutcode=fr toubkal-install quiet splash ---
+
+LABEL arabic
+  MENU LABEL ToubkalOS - Arabic (ar_MA)
+  KERNEL /casper/vmlinuz
+  APPEND boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS locale=ar_MA.UTF-8 console-setup/layoutcode=ara quiet splash ---
+
+LABEL english
+  MENU LABEL ToubkalOS - English (en_US)
+  KERNEL /casper/vmlinuz
+  APPEND boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS locale=en_US.UTF-8 console-setup/layoutcode=us quiet splash ---
 
 LABEL live-safe
   MENU LABEL ToubkalOS safe graphics mode
   KERNEL /casper/vmlinuz
-  APPEND boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS nomodeset quiet splash ---
+  APPEND boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS locale=fr_FR.UTF-8 nomodeset quiet splash ---
 ISOEOF
 # Identity markers read by usb-creator and other tools to recognize the live image.
 mkdir -p "$ISO/.disk"
-echo 'ToubkalOS 1.0 "Atlas" - Release amd64' > "$ISO/.disk/info"
+echo 'ToubkalOS 1.1 "Atlas" - Release amd64' > "$ISO/.disk/info"
 touch "$ISO/.disk/base_installable"
 
 cat > "$ISO/boot/grub/grub.cfg" <<'EOF'
@@ -255,16 +336,31 @@ if loadfont ($root)/boot/grub/unicode.pf2; then
   set gfxmode=auto
   terminal_output gfxterm
 fi
-set timeout=5
+set timeout=10
 set default=0
 
-menuentry "ToubkalOS 1.0 (Atlas Edition)" {
-    linux /casper/vmlinuz boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS quiet splash ---
+menuentry "Essayer ToubkalOS / Try ToubkalOS (Français)" {
+    linux /casper/vmlinuz boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS locale=fr_FR.UTF-8 console-setup/layoutcode=fr quiet splash ---
     initrd /casper/initrd.img
 }
 
-menuentry "ToubkalOS 1.0 - Safe Graphics Mode" {
-    linux /casper/vmlinuz boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS nomodeset quiet splash ---
+menuentry "Installer ToubkalOS / Install ToubkalOS" {
+    linux /casper/vmlinuz boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS locale=fr_FR.UTF-8 console-setup/layoutcode=fr toubkal-install quiet splash ---
+    initrd /casper/initrd.img
+}
+
+menuentry "ToubkalOS - Arabe / Arabic / العربية" {
+    linux /casper/vmlinuz boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS locale=ar_MA.UTF-8 console-setup/layoutcode=ara quiet splash ---
+    initrd /casper/initrd.img
+}
+
+menuentry "ToubkalOS - English" {
+    linux /casper/vmlinuz boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS locale=en_US.UTF-8 console-setup/layoutcode=us quiet splash ---
+    initrd /casper/initrd.img
+}
+
+menuentry "ToubkalOS 1.1 - Safe Graphics Mode" {
+    linux /casper/vmlinuz boot=casper hostname=toubkalos username=toubkal user-fullname=ToubkalOS locale=fr_FR.UTF-8 nomodeset quiet splash ---
     initrd /casper/initrd.img
 }
 EOF
@@ -336,7 +432,7 @@ xorriso -as mkisofs \
   -rational-rock \
   -joliet \
   -volid "$VOLUME" \
-  -appid "ToubkalOS 1.0 Atlas Edition" \
+  -appid "ToubkalOS 1.1 Atlas Edition" \
   -publisher "ToubkalOS" \
   -preparer "ToubkalOS reproducible ISO build" \
   -partition_offset 16 \
