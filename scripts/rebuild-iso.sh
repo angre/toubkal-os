@@ -155,7 +155,7 @@ chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y \
   fonts-noto-core fonts-noto-ui-core fonts-kacst-one fonts-hosny-amiri \
   xfce4-xkb-plugin policykit-1 policykit-1-gnome \
   alsa-ucm-conf alsa-utils pulseaudio pulseaudio-utils pavucontrol \
-  firmware-sof-signed sof-bin
+  firmware-sof-signed
 
 # Ubuntu's firefox package is only a Snap transition. Use the maintained
 # Mozilla Team native .deb and prevent APT from putting the Snap stub back.
