@@ -126,7 +126,8 @@ for path in dev dev/pts proc sys run; do
 done
 CHROOT_ENV=(env DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin)
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get update -qq
-chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y -qq \
+APT_SYSTEM_LOG="$BUILD/apt-system.log"
+if ! chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y \
   ca-certificates curl gnupg software-properties-common \
   lightdm-gtk-greeter python3-gi gir1.2-gtk-3.0 \
   locales language-pack-ar language-pack-ar-base \
@@ -135,7 +136,13 @@ chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y -qq \
   language-pack-gnome-fr language-pack-gnome-fr-base \
   libreoffice-l10n-ar libreoffice-l10n-fr hunspell-ar \
   fonts-noto-core fonts-noto-ui-core fonts-kacst-one fonts-hosny-amiri \
-  xfce4-xkb-plugin policykit-1
+  xfce4-xkb-plugin policykit-1 >"$APT_SYSTEM_LOG" 2>&1; then
+  cat "$APT_SYSTEM_LOG"
+  grep -E '^(E:|W:|dpkg:|.*No space|.*Unable to|.*unmet dependencies)' "$APT_SYSTEM_LOG" | tail -n 30 |
+    while IFS= read -r line; do echo "::error title=APT système::$line"; done
+  exit 1
+fi
+cat "$APT_SYSTEM_LOG"
 
 # Ubuntu's firefox package is only a Snap transition. Use the maintained
 # Mozilla Team native .deb and prevent APT from putting the Snap stub back.
