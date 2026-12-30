@@ -1,6 +1,8 @@
 #!/bin/sh
 set -e
-if [ -d /usr/share/plymouth/themes/toubkal-light ]; then
+if [ -d /usr/share/plymouth/themes/toubkal-dark ]; then
+    plymouth-set-default-theme toubkal-dark || true
+elif [ -d /usr/share/plymouth/themes/toubkal-light ]; then
     plymouth-set-default-theme toubkal-light || true
 elif [ -d /usr/share/plymouth/themes/toubkal-logo ]; then
     plymouth-set-default-theme toubkal-logo || true

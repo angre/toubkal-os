@@ -11,10 +11,10 @@ Toubkal OS is an open source GNU/Linux operating system based on Ubuntu 24.04 LT
 
 ## Téléchargement / Download / التنزيل
 
-**ISO officielle v1.0 (Atlas Edition, corrigée — image hybride BIOS/UEFI) :**
-[`ToubkalOS-1.0-Atlas-fixed.iso`](https://github.com/angre/toubkal-os/releases/download/v1.0/ToubkalOS-1.0-Atlas-fixed.iso) (~1,85 Go) — [page de la release](https://github.com/angre/toubkal-os/releases/tag/v1.0)
+**ISO officielle v1.1 (Atlas Dark — image hybride BIOS/UEFI) :**
+[`ToubkalOS-1.1-Atlas.iso`](https://github.com/angre/toubkal-os/releases/download/v1.1/ToubkalOS-1.1-Atlas.iso) — [page de la release](https://github.com/angre/toubkal-os/releases/tag/v1.1)
 
-SHA-256 : `f15a787a771c10c706b02d17fa1dcdba1bd9966ef42fd5ecf69057bf204b3c5c` — [release notes](https://github.com/angre/toubkal-os/releases/tag/v1.0)
+[Vérifier le fichier SHA-256](https://github.com/angre/toubkal-os/releases/download/v1.1/ToubkalOS-1.1-Atlas.iso.sha256) avant de graver la clé USB.
 
 Clé USB : l'image est hybride, une simple copie bit-à-bit suffit — `dd`, Ventoy, ou le « Créateur de disque de démarrage » d'Ubuntu.
 **[English]** Download the corrected hybrid image above; write it to a USB stick with `dd`, Ventoy, or any USB writer.
@@ -26,9 +26,18 @@ Clé USB : l'image est hybride, une simple copie bit-à-bit suffit — `dd`, Ven
 - **Multilingue / Multilingual / تعدد اللغات** : Prise en charge native du Français, de l'Anglais et de l'Arabe.
 - **Outils de développement / Developer Tools / أدوات التطوير** : Make, live-build, debootstrap et outils essentiels.
 
+## Nouveautés de ToubkalOS 1.1
+
+- **Toubkal-Dark par défaut** sur le bureau, l’écran de connexion, le démarrage, Firefox et Calamares.
+- **Français, Arabe et Anglais** : locales générées, traductions du bureau et de Firefox, polices arabes et clavier configurable. La session live démarre en français ; le menu de démarrage propose aussi l’arabe et l’anglais.
+- **Clavier multilingue** : Français / Arabe / Anglais, bascule par **Alt+Maj**.
+- **Firefox natif** avec ses traductions française et arabe, sans dépendance au lanceur Snap d’Ubuntu.
+- **Installer ToubkalOS** est visible sur le bureau. Le menu de démarrage propose aussi une entrée d’installation directe avec Calamares.
+- **Contrôles de publication** : le build s’arrête si Firefox, les locales arabes, le thème sombre ou les étapes d’installation sont absents.
+
 ## Thème Toubkal-Light / Toubkal-Light theme / سمة توبقال الفاتحة
 
-Toubkal-Light est le thème par défaut : fond blanc, accents rouge Toubkal (#C1272D) et vert Atlas (#006233), logo officiel partout (écran de démarrage Plymouth, écran de connexion, fond d'écran, menu, installeur Calamares).
+Toubkal-Light est le thème clair optionnel : fond blanc, accents rouge Toubkal (#C1272D) et vert Atlas (#006233), logo officiel partout (écran de démarrage Plymouth, écran de connexion, fond d'écran, menu, installeur Calamares).
 
 | Élément | Emplacement |
 | --- | --- |
@@ -44,7 +53,7 @@ Appliquer le thème dans une session : `toubkal-apply-light-theme`.
 
 ## Thème Toubkal-Dark / Toubkal-Dark theme / سمة توبقال الداكنة
 
-Toubkal-Dark est le thème sombre « nuit de l'Atlas », installé à côté de Toubkal-Light (qui reste le thème par défaut). Fond bleu nuit (#0E1218), accent principal vert Atlas (#1FA35C), rouge Toubkal (#E0464C) pour la fermeture et les actions destructives, or (#E0B341) pour les liens. Le logo est adapté au fond sombre (vert éclairci) et le fond d'écran montre un ciel étoilé au-dessus des crêtes de l'Atlas.
+Toubkal-Dark est le thème sombre « nuit de l'Atlas » et le thème par défaut de ToubkalOS 1.1, installé à côté de Toubkal-Light. Fond bleu nuit (#0E1218), accent principal vert Atlas (#1FA35C), rouge Toubkal (#E0464C) pour la fermeture et les actions destructives, or (#E0B341) pour les liens. Le logo est adapté au fond sombre (vert éclairci) et le fond d'écran montre un ciel étoilé au-dessus des crêtes de l'Atlas.
 
 | Élément | Emplacement |
 |---|---|
