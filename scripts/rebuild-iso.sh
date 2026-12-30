@@ -153,7 +153,9 @@ chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y \
   language-pack-gnome-fr language-pack-gnome-fr-base \
   libreoffice-l10n-ar libreoffice-l10n-fr hunspell-ar \
   fonts-noto-core fonts-noto-ui-core fonts-kacst-one fonts-hosny-amiri \
-  xfce4-xkb-plugin policykit-1
+  xfce4-xkb-plugin policykit-1 policykit-1-gnome \
+  alsa-ucm-conf alsa-utils pulseaudio pulseaudio-utils pavucontrol \
+  firmware-sof-signed sof-bin
 
 # Ubuntu's firefox package is only a Snap transition. Use the maintained
 # Mozilla Team native .deb and prevent APT from putting the Snap stub back.
@@ -511,6 +513,23 @@ mcopy -i "$EFI_IMG" "$ISO/EFI/BOOT/grub.cfg" ::/EFI/BOOT/grub.cfg
 mcopy -i "$EFI_IMG" "$ISO/EFI/ubuntu/grub.cfg" ::/EFI/ubuntu/grub.cfg
 
 # Compress the repaired live filesystem. Never include mounted host filesystems.
+stage "audio et installation autonome sur disque interne"
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" dpkg-query -W \
+  alsa-ucm-conf alsa-utils pulseaudio firmware-sof-signed policykit-1-gnome >/dev/null
+[ -d "$ROOTFS/usr/share/alsa/ucm2" ] || { echo "ALSA UCM2 profiles missing" >&2; exit 1; }
+[ -d "$ROOTFS/lib/firmware/intel/sof" ] || { echo "Intel SOF audio firmware missing" >&2; exit 1; }
+# L'agent polkit graphique doit démarrer avec la session pour que pkexec
+# (bouton Installer ToubkalOS) demande bien les droits administrateur.
+mkdir -p "$ROOTFS/etc/xdg/autostart"
+cat > "$ROOTFS/etc/xdg/autostart/polkit-gnome-authentication-agent-1.desktop" <<'POLKIT'
+[Desktop Entry]
+Type=Application
+Name=PolicyKit Authentication Agent
+Exec=/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1
+NoDisplay=true
+X-XFCE-Autostart-Enabled=true
+POLKIT
+
 stage "LibreOffice et validation de toutes les applications"
 for path in dev dev/pts proc sys run; do
   mkdir -p "$ROOTFS/$path"
