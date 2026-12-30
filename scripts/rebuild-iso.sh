@@ -35,6 +35,10 @@ build_error() {
   detail=$(tail -n 80 "$BUILD_LOG" 2>/dev/null | tr -d '\r' | sed 's/%/%25/g')
   detail=${detail//$'\n'/%0A}
   echo "::error title=Journal — $CURRENT_STAGE::$detail"
+  local failures
+  failures=$(grep -E -B 4 -A 4 'dpkg: error|update-alternatives:.*error|error processing package' "$BUILD_LOG" 2>/dev/null | tail -n 60 | tr -d '\r' | sed 's/%/%25/g' || true)
+  failures=${failures//$'\n'/%0A}
+  [ -z "$failures" ] || echo "::error title=Erreurs de paquets::$failures"
   if [ -n "${SUMMARY_FILE:-}" ]; then
     {
       echo "## Échec du build ToubkalOS"
@@ -134,6 +138,11 @@ for path in dev dev/pts proc sys run; do
 done
 CHROOT_ENV=(env DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin)
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get update -qq
+# The base image can contain a stale lightdm-greeter alternative. The greeter
+# postinst only registers this alternative, so clear the old state first.
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" update-alternatives --remove-all lightdm-greeter || true
+rm -f "$ROOTFS/usr/share/xgreeters/lightdm-greeter.desktop"
+mkdir -p "$ROOTFS/usr/share/xgreeters"
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y \
   ca-certificates curl gnupg software-properties-common \
   lightdm-gtk-greeter python3-gi gir1.2-gtk-3.0 \
