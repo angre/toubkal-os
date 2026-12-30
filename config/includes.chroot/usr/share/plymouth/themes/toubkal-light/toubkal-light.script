@@ -1,17 +1,23 @@
-# Toubkal-Light : fond blanc, logo officiel, barre de progression rouge
-Window.SetBackgroundTopColor(1.0, 1.0, 1.0);
-Window.SetBackgroundBottomColor(0.965, 0.969, 0.973);
+# Toubkal-Dark : nuit de l'Atlas, logo flottant en fondu, barre de progression animée
+Window.SetBackgroundTopColor(0.024, 0.035, 0.059);
+Window.SetBackgroundBottomColor(0.055, 0.086, 0.125);
 
 logo_image = Image("logo.png");
 logo_sprite = Sprite(logo_image);
 logo_x = Window.GetWidth() / 2 - logo_image.GetWidth() / 2;
-logo_y = Window.GetHeight() / 2 - logo_image.GetHeight() / 2 - 40;
-logo_sprite.SetPosition(logo_x, logo_y, 1);
+logo_base_y = Window.GetHeight() / 2 - logo_image.GetHeight() / 2 - 60;
+logo_sprite.SetPosition(logo_x, logo_base_y, 2);
+
+title_sprite = Sprite();
+title_sprite.SetImage(Image.Text("ToubkalOS", 0.92, 0.96, 1.0, 1.0));
+title_x = Window.GetWidth() / 2 - title_sprite.GetImage().GetWidth() / 2;
+title_y = logo_base_y + logo_image.GetHeight() + 24;
+title_sprite.SetPosition(title_x, title_y, 2);
 
 bar_bg = Image("progress-bg.png");
 bar_fg_image = Image("progress-fg.png");
 bar_x = Window.GetWidth() / 2 - bar_bg.GetWidth() / 2;
-bar_y = logo_y + logo_image.GetHeight() + 50;
+bar_y = title_y + 60;
 bar_bg_sprite = Sprite(bar_bg);
 bar_bg_sprite.SetPosition(bar_x, bar_y, 1);
 bar_fg_sprite = Sprite();
@@ -20,7 +26,18 @@ bar_fg_sprite.SetPosition(bar_x, bar_y, 2);
 tick = 0;
 fun refresh_callback () {
     tick++;
-    logo_sprite.SetOpacity((Math.Sin(tick / 25) + 1) / 2 * 0.25 + 0.75);
+    # Logo : apparition en fondu puis flottement doux + halo respirant
+    fade = tick / 60;
+    if (fade > 1) fade = 1;
+    logo_sprite.SetOpacity(fade * (0.85 + 0.15 * Math.Sin(tick / 30)));
+    logo_sprite.SetY(logo_base_y + 6 * Math.Sin(tick / 45));
+    # Titre : apparition progressive après le logo
+    title_fade = (tick - 40) / 80;
+    if (title_fade < 0) title_fade = 0;
+    if (title_fade > 1) title_fade = 1;
+    title_sprite.SetOpacity(title_fade);
+    # Barre : légère pulsation lumineuse
+    bar_fg_sprite.SetOpacity(0.8 + 0.2 * Math.Sin(tick / 12));
 }
 Plymouth.SetRefreshFunction(refresh_callback);
 
@@ -33,7 +50,7 @@ Plymouth.SetBootProgressFunction(progress_callback);
 
 message_sprite = Sprite();
 fun message_callback (text) {
-    message_sprite.SetImage(Image.Text(text, 0.35, 0.37, 0.40));
+    message_sprite.SetImage(Image.Text(text, 0.72, 0.76, 0.82));
     message_sprite.SetPosition(Window.GetWidth() / 2 - message_sprite.GetImage().GetWidth() / 2, bar_y + 30, 3);
 }
 Plymouth.SetMessageFunction(message_callback);
