@@ -144,6 +144,7 @@ chroot "$ROOTFS" "${CHROOT_ENV[@]}" update-alternatives --remove-all lightdm-gre
 rm -f "$ROOTFS/usr/share/xgreeters/lightdm-greeter.desktop"
 mkdir -p "$ROOTFS/usr/share/xgreeters"
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y \
+  -o Dpkg::Options::=--force-confold \
   ca-certificates curl gnupg software-properties-common \
   lightdm-gtk-greeter python3-gi gir1.2-gtk-3.0 \
   locales language-pack-ar language-pack-ar-base \
