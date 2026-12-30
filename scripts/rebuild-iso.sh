@@ -154,6 +154,7 @@ chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y \
   libreoffice-l10n-ar libreoffice-l10n-fr hunspell-ar \
   fonts-noto-core fonts-noto-ui-core fonts-kacst-one fonts-hosny-amiri \
   xfce4-xkb-plugin policykit-1 policykit-1-gnome \
+  network-manager network-manager-gnome wpasupplicant iw wireless-tools \
   alsa-ucm-conf alsa-utils pulseaudio pulseaudio-utils pavucontrol \
   firmware-sof-signed
 
@@ -572,6 +573,46 @@ for d in /usr/share/applications/*.desktop; do
   esac
 done
 exit $missing'
+cleanup_mounts
+
+stage "polissage final : branding ToubkalOS, thèmes, WiFi, installateur"
+# Le menu GRUB du système INSTALLÉ ne doit jamais afficher Ubuntu.
+if [ -f "$ROOTFS/etc/default/grub" ]; then
+  sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="ToubkalOS"/' "$ROOTFS/etc/default/grub"
+else
+  printf 'GRUB_DISTRIBUTOR="ToubkalOS"\n' > "$ROOTFS/etc/default/grub"
+fi
+grep -q 'GRUB_DISTRIBUTOR="ToubkalOS"' "$ROOTFS/etc/default/grub" || { echo "GRUB_DISTRIBUTOR branding failed" >&2; exit 1; }
+
+# Thème sombre garanti AVANT même l'autostart : valeurs par défaut système Xfce.
+mkdir -p "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
+for f in xfce4-desktop.xml xsettings.xml xfwm4.xml; do
+  [ -f "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/$f" ] && \
+    cp "$ROOTFS/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/$f" \
+       "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/$f"
+done
+grep -q 'toubkal-dark-4k.png' "$ROOTFS/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml" || { echo "System dark wallpaper default missing" >&2; exit 1; }
+
+# Ne garder que les thèmes Toubkal (+ Adwaita/HighContrast, dépendances GTK).
+find "$ROOTFS/usr/share/themes" -mindepth 1 -maxdepth 1 -type d \
+  ! -name 'Toubkal-*' ! -name 'Adwaita*' ! -name 'HighContrast*' \
+  ! -name 'Default' ! -name 'Emacs' ! -name 'Raleigh' -exec rm -rf {} +
+
+# WiFi : NetworkManager + supplicant + firmwares doivent être présents.
+for path in dev dev/pts proc sys run; do
+  mkdir -p "$ROOTFS/$path"
+  mountpoint -q "$ROOTFS/$path" || mount --bind "/$path" "$ROOTFS/$path"
+done
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" dpkg-query -W \
+  network-manager network-manager-gnome wpasupplicant iw linux-firmware >/dev/null
+[ -x "$ROOTFS/usr/sbin/NetworkManager" ] || { echo "NetworkManager missing" >&2; exit 1; }
+[ -x "$ROOTFS/sbin/wpa_supplicant" ] || [ -x "$ROOTFS/usr/sbin/wpa_supplicant" ] || { echo "wpa_supplicant missing" >&2; exit 1; }
+
+# Installateur : tous les outils du bootloader doivent être dans l'image.
+[ -x "$ROOTFS/usr/sbin/grub-install" ] || [ -x "$ROOTFS/usr/bin/grub-install" ] || { echo "grub-install missing" >&2; exit 1; }
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" dpkg-query -W grub-pc-bin grub-efi-amd64-bin efibootmgr os-prober rsync >/dev/null
+[ -x "$ROOTFS/usr/bin/thunar" ] || { echo "Thunar missing" >&2; exit 1; }
+[ -x "$ROOTFS/usr/bin/xfce4-terminal" ] || { echo "xfce4-terminal missing" >&2; exit 1; }
 cleanup_mounts
 
 stage "allègement de l’image (limite GitHub de 2 Go par asset)"
