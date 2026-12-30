@@ -196,6 +196,8 @@ find "$ROOTFS/etc/apt/sources.list.d" -maxdepth 1 -type f -iname '*mozillateam*'
   -exec sed -i -E 's/\batlas\b/noble/g' {} +
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get update -qq
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y -qq firefox firefox-locale-ar firefox-locale-fr
+mkdir -p "$ROOTFS/usr/local/bin"
+ln -sfn /usr/bin/firefox "$ROOTFS/usr/local/bin/firefox"
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" update-alternatives --set x-www-browser /usr/bin/firefox || true
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" update-alternatives --set gnome-www-browser /usr/bin/firefox || true
 
@@ -265,7 +267,8 @@ EOF
 # Hard acceptance checks: do not ship an ISO with a broken browser, missing
 # Arabic support, a light default desktop or an incomplete installer sequence.
 stage "contrôles bloquants Firefox, arabe, thème sombre et installateur"
-chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin firefox --version
+chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin sh -c 'ls -l /usr/bin/firefox; readlink -f /usr/bin/firefox; ls -ld /usr/lib/firefox /usr/lib/firefox/firefox 2>/dev/null || true'
+chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/firefox --version
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin dpkg-query -W \
   firefox firefox-locale-ar firefox-locale-fr calamares \
   language-pack-ar-base language-pack-gnome-ar-base >/dev/null
