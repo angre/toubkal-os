@@ -511,6 +511,50 @@ mcopy -i "$EFI_IMG" "$ISO/EFI/BOOT/grub.cfg" ::/EFI/BOOT/grub.cfg
 mcopy -i "$EFI_IMG" "$ISO/EFI/ubuntu/grub.cfg" ::/EFI/ubuntu/grub.cfg
 
 # Compress the repaired live filesystem. Never include mounted host filesystems.
+stage "LibreOffice et validation de toutes les applications"
+for path in dev dev/pts proc sys run; do
+  mkdir -p "$ROOTFS/$path"
+  mountpoint -q "$ROOTFS/$path" || mount --bind "/$path" "$ROOTFS/$path"
+done
+# Suite bureautique complète et intégrée au thème (Writer, Calc, Impress).
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get install -y -qq \
+  libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" libreoffice --version
+
+# Smoke test réel : LibreOffice convertit un document sans interface graphique.
+mkdir -p "$ROOTFS/tmp/lo-test"
+printf 'ToubkalOS Atlas - test bureautique\n' > "$ROOTFS/tmp/lo-test/test.txt"
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" HOME=/tmp libreoffice --headless \
+  --convert-to pdf --outdir /tmp/lo-test /tmp/lo-test/test.txt
+[ -s "$ROOTFS/tmp/lo-test/test.pdf" ] || { echo "LibreOffice headless conversion FAILED" >&2; exit 1; }
+rm -rf "$ROOTFS/tmp/lo-test"
+
+# Smoke test réel : Firefox rend une page et produit une capture (headless).
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" HOME=/tmp MOZ_HEADLESS=1 \
+  firefox --headless --no-remote --screenshot /tmp/ff-smoke.png about:blank
+[ -s "$ROOTFS/tmp/ff-smoke.png" ] || { echo "Firefox headless render FAILED" >&2; exit 1; }
+rm -f "$ROOTFS/tmp/ff-smoke.png"
+
+# Audit : aucun lanceur visible ne doit pointer vers un programme absent.
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" bash -c '
+missing=0
+for d in /usr/share/applications/*.desktop; do
+  grep -q "^NoDisplay=true" "$d" && continue
+  tryexec=$(sed -n "s/^TryExec=//p" "$d" | head -1)
+  execline=$(sed -n "s/^Exec=//p" "$d" | head -1)
+  bin=${tryexec:-$execline}
+  [ -z "$bin" ] && continue
+  set -- $bin
+  b=$1
+  [ "$b" = "env" ] && continue
+  case "$b" in
+    /*) [ -x "$b" ] || { echo "LANCEUR CASSÉ: $d -> $b"; missing=1; } ;;
+    *) command -v "$b" >/dev/null 2>&1 || { echo "LANCEUR CASSÉ: $d -> $b"; missing=1; } ;;
+  esac
+done
+exit $missing'
+cleanup_mounts
+
 stage "allègement de l’image (limite GitHub de 2 Go par asset)"
 # snapd est inutile dans ToubkalOS : Firefox est un .deb natif. Le purger
 # libère plusieurs centaines de Mo et supprime le stub snap cassé.
@@ -536,7 +580,7 @@ for path in dev/pts dev proc sys run; do
 done
 rm -f "$ISO/casper/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO/casper/filesystem.squashfs" \
-  -noappend -one-file-system -comp zstd -Xcompression-level 19 -b 1M -processors 4 -no-progress
+  -noappend -one-file-system -comp xz -b 1M -processors 4 -no-progress
 
 # Provide the manifest used by casper-md5check for live-media verification.
 (
