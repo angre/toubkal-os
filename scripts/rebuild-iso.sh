@@ -271,6 +271,8 @@ stage "contrôles bloquants Firefox, arabe, thème sombre et installateur"
 mountpoint -q "$ROOTFS/proc" || mount --bind /proc "$ROOTFS/proc"
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin sh -c 'ls -l /usr/bin/firefox; readlink -f /usr/bin/firefox; ls -ld /usr/lib/firefox /usr/lib/firefox/firefox 2>/dev/null || true'
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/firefox --version
+# Do not let SquashFS descend into the host's virtual /proc filesystem.
+cleanup_mounts
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin dpkg-query -W \
   firefox firefox-locale-ar firefox-locale-fr calamares \
   language-pack-ar-base language-pack-gnome-ar-base >/dev/null
@@ -358,7 +360,7 @@ chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbi
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-alternatives --set text.plymouth /usr/share/plymouth/themes/text/text.plymouth
 for path in dev dev/pts proc sys run; do
   mkdir -p "$ROOTFS/$path"
-  mount --bind "/$path" "$ROOTFS/$path"
+  mountpoint -q "$ROOTFS/$path" || mount --bind "/$path" "$ROOTFS/$path"
 done
 chroot "$ROOTFS" env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin update-initramfs -u -k "$KERNEL_VERSION"
 cleanup_mounts
@@ -508,11 +510,18 @@ mcopy -i "$EFI_IMG" "$ISO/EFI/BOOT/mmx64.efi" ::/EFI/BOOT/mmx64.efi
 mcopy -i "$EFI_IMG" "$ISO/EFI/BOOT/grub.cfg" ::/EFI/BOOT/grub.cfg
 mcopy -i "$EFI_IMG" "$ISO/EFI/ubuntu/grub.cfg" ::/EFI/ubuntu/grub.cfg
 
-# Compress the repaired live filesystem.
+# Compress the repaired live filesystem. Never include mounted host filesystems.
 stage "compression du système de fichiers SquashFS"
+cleanup_mounts
+for path in dev/pts dev proc sys run; do
+  if mountpoint -q "$ROOTFS/$path"; then
+    echo "Mount still present before SquashFS: $ROOTFS/$path" >&2
+    exit 1
+  fi
+done
 rm -f "$ISO/casper/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO/casper/filesystem.squashfs" \
-  -noappend -comp zstd -Xcompression-level 12 -b 1M -processors 4 -no-progress
+  -noappend -one-file-system -comp zstd -Xcompression-level 12 -b 1M -processors 4 -no-progress
 
 # Provide the manifest used by casper-md5check for live-media verification.
 (
