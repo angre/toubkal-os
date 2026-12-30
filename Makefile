@@ -1,5 +1,5 @@
 BASE_ISO ?= https://github.com/angre/toubkal-os/releases/download/v1.0/Toubkal-OS-V3-Fixed.iso
-OUTPUT ?= $(CURDIR)/ToubkalOS-1.1-Atlas.iso
+OUTPUT ?= $(CURDIR)/ToubkalOS-1.0-Atlas.iso
 
 .PHONY: all build validate clean
 

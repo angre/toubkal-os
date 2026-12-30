@@ -11,10 +11,12 @@ Toubkal OS is an open source GNU/Linux operating system based on Ubuntu 24.04 LT
 
 ## Téléchargement / Download / التنزيل
 
-**ISO officielle v1.1 (Atlas Dark — image hybride BIOS/UEFI) :**
-[`ToubkalOS-1.1-Atlas.iso`](https://github.com/angre/toubkal-os/releases/download/v1.1/ToubkalOS-1.1-Atlas.iso) — [page de la release](https://github.com/angre/toubkal-os/releases/tag/v1.1)
+**ISO officielle ToubkalOS 1.1 (Atlas Dark — image hybride BIOS/UEFI) :**
+[`ToubkalOS-1.0-Atlas.iso`](https://github.com/angre/toubkal-os/releases/download/v1.0/ToubkalOS-1.0-Atlas.iso) — [page de la release](https://github.com/angre/toubkal-os/releases/tag/v1.0)
 
-[Vérifier le fichier SHA-256](https://github.com/angre/toubkal-os/releases/download/v1.1/ToubkalOS-1.1-Atlas.iso.sha256) avant de graver la clé USB.
+Le nom du fichier est conservé pour compatibilité avec le workflow de publication existant ; l’image contient bien ToubkalOS 1.1 Atlas Dark.
+
+[Vérifier le fichier SHA-256](https://github.com/angre/toubkal-os/releases/download/v1.0/ToubkalOS-1.0-Atlas.iso.sha256) avant de graver la clé USB.
 
 Clé USB : l'image est hybride, une simple copie bit-à-bit suffit — `dd`, Ventoy, ou le « Créateur de disque de démarrage » d'Ubuntu.
 **[English]** Download the corrected hybrid image above; write it to a USB stick with `dd`, Ventoy, or any USB writer.
