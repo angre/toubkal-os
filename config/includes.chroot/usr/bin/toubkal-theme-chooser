@@ -18,7 +18,7 @@ PREVIEW_W = 420
 THEMES = [
     {
         "id": "Toubkal-Light", "slug": "toubkal-light", "mode": "light",
-        "title": "Toubkal-Light", "subtitle": "Clair — thème par défaut",
+        "title": "Toubkal-Light", "subtitle": "Clair — thème optionnel",
         "desc": "Fond blanc lumineux, sélection rouge Toubkal et validations vert Atlas. "
                 "Idéal en journée et dans les pièces éclairées.",
         "palette": [("Fond", "#FFFFFF"), ("Surface", "#F6F7F8"), ("Texte", "#1F2328"),
@@ -26,11 +26,11 @@ THEMES = [
         "details": [("Fond d'écran", "Logo sur dégradé blanc, montagnes pâles"),
                     ("Accent principal", "Rouge Toubkal #C1272D"),
                     ("Panneau", "Blanc, liseré rouge"),
-                    ("Démarrage", "toubkal-light (actif par défaut)")],
+                    ("Démarrage", "toubkal-light (optionnel)")],
     },
     {
         "id": "Toubkal-Dark", "slug": "toubkal-dark", "mode": "dark",
-        "title": "Toubkal-Dark", "subtitle": "Sombre — nuit de l'Atlas",
+        "title": "Toubkal-Dark", "subtitle": "Sombre — thème par défaut",
         "desc": "Fond bleu nuit, accent vert Atlas, rouge réservé à la fermeture et or pour les liens. "
                 "Repose les yeux le soir et en faible luminosité.",
         "palette": [("Fond", "#0E1218"), ("Surface", "#1B222C"), ("Texte", "#E6EAF0"),
@@ -38,7 +38,7 @@ THEMES = [
         "details": [("Fond d'écran", "Ciel étoilé sur les crêtes de l'Atlas"),
                     ("Accent principal", "Vert Atlas #1FA35C"),
                     ("Panneau", "Bleu nuit, liseré vert"),
-                    ("Démarrage", "toubkal-dark (optionnel, administrateur)")],
+                    ("Démarrage", "toubkal-dark (actif par défaut)")],
     },
 ]
 
