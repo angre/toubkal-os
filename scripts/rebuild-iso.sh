@@ -174,11 +174,14 @@ cp -L "$ROOTFS/etc/os-release" "$BUILD/toubkal-os-release"
 cp -L "$ROOTFS/etc/lsb-release" "$BUILD/toubkal-lsb-release"
 rm -f "$ROOTFS/etc/os-release" "$ROOTFS/etc/lsb-release"
 cat > "$ROOTFS/etc/os-release" <<'EOF'
+PRETTY_NAME="Ubuntu 24.04 LTS"
 NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
 ID=ubuntu
 ID_LIKE=debian
-VERSION_ID="24.04"
-VERSION_CODENAME=noble
+UBUNTU_CODENAME=noble
 EOF
 cat > "$ROOTFS/etc/lsb-release" <<'EOF'
 DISTRIB_ID=Ubuntu
