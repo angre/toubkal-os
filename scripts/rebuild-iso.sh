@@ -511,6 +511,21 @@ mcopy -i "$EFI_IMG" "$ISO/EFI/BOOT/grub.cfg" ::/EFI/BOOT/grub.cfg
 mcopy -i "$EFI_IMG" "$ISO/EFI/ubuntu/grub.cfg" ::/EFI/ubuntu/grub.cfg
 
 # Compress the repaired live filesystem. Never include mounted host filesystems.
+stage "allègement de l’image (limite GitHub de 2 Go par asset)"
+# snapd est inutile dans ToubkalOS : Firefox est un .deb natif. Le purger
+# libère plusieurs centaines de Mo et supprime le stub snap cassé.
+for path in dev dev/pts proc sys run; do
+  mkdir -p "$ROOTFS/$path"
+  mountpoint -q "$ROOTFS/$path" || mount --bind "/$path" "$ROOTFS/$path"
+done
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get purge -y -qq snapd || true
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get autoremove -y -qq || true
+chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get clean
+rm -rf "$ROOTFS/var/lib/apt/lists/"* "$ROOTFS/var/cache/apt/archives/"*.deb
+rm -rf "$ROOTFS/snap" "$ROOTFS/var/snap" "$ROOTFS/var/lib/snapd"
+rm -f "$ROOTFS/var/cache/debconf/"*-old
+cleanup_mounts
+
 stage "compression du système de fichiers SquashFS"
 cleanup_mounts
 for path in dev/pts dev proc sys run; do
@@ -521,7 +536,7 @@ for path in dev/pts dev proc sys run; do
 done
 rm -f "$ISO/casper/filesystem.squashfs"
 mksquashfs "$ROOTFS" "$ISO/casper/filesystem.squashfs" \
-  -noappend -one-file-system -comp zstd -Xcompression-level 12 -b 1M -processors 4 -no-progress
+  -noappend -one-file-system -comp zstd -Xcompression-level 19 -b 1M -processors 4 -no-progress
 
 # Provide the manifest used by casper-md5check for live-media verification.
 (
