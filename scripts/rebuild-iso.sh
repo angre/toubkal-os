@@ -168,9 +168,27 @@ Pin: release o=Ubuntu
 Pin-Priority: -1
 EOF
 stage "installation de Firefox natif et de ses traductions"
-# add-apt-repository reads /etc/lsb-release, which intentionally says "atlas".
-# Add the PPA without updating, then force its actual Ubuntu Noble suite.
+# software-properties needs an Ubuntu distro template. Present the underlying
+# Ubuntu Noble identity only while adding the PPA, then restore ToubkalOS.
+cp -L "$ROOTFS/etc/os-release" "$BUILD/toubkal-os-release"
+cp -L "$ROOTFS/etc/lsb-release" "$BUILD/toubkal-lsb-release"
+rm -f "$ROOTFS/etc/os-release" "$ROOTFS/etc/lsb-release"
+cat > "$ROOTFS/etc/os-release" <<'EOF'
+NAME="Ubuntu"
+ID=ubuntu
+ID_LIKE=debian
+VERSION_ID="24.04"
+VERSION_CODENAME=noble
+EOF
+cat > "$ROOTFS/etc/lsb-release" <<'EOF'
+DISTRIB_ID=Ubuntu
+DISTRIB_RELEASE=24.04
+DISTRIB_CODENAME=noble
+DISTRIB_DESCRIPTION="Ubuntu 24.04 LTS"
+EOF
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" add-apt-repository -y -n ppa:mozillateam/ppa
+cp --remove-destination "$BUILD/toubkal-os-release" "$ROOTFS/etc/os-release"
+cp --remove-destination "$BUILD/toubkal-lsb-release" "$ROOTFS/etc/lsb-release"
 find "$ROOTFS/etc/apt/sources.list.d" -maxdepth 1 -type f -iname '*mozillateam*' \
   -exec sed -i -E 's/\batlas\b/noble/g' {} +
 chroot "$ROOTFS" "${CHROOT_ENV[@]}" apt-get update -qq
