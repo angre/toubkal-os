@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+if ! command -v calamares >/dev/null 2>&1; then
+    echo "Calamares est introuvable dans cette image ToubkalOS." >&2
+    exit 1
+fi
+if [ "$(id -u)" -eq 0 ]; then
+    exec /usr/bin/calamares
+fi
+# La session live ToubkalOS dispose de sudo sans mot de passe.
+if sudo -n true >/dev/null 2>&1; then
+    exec sudo -n -E /usr/bin/calamares
+fi
+exec pkexec /usr/bin/calamares

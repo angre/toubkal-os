@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ToubkalOS Installer Autostart
+Exec=/usr/bin/toubkal-auto-installer
+NoDisplay=true
+OnlyShowIn=XFCE;
+X-XFCE-Autostart-Enabled=true

@@ -1,0 +1,18 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Installer ToubkalOS
+Name[en]=Install ToubkalOS
+Name[ar]=تثبيت توبقال
+GenericName=Installer le système sur le disque
+GenericName[en]=Install the system to disk
+GenericName[ar]=تثبيت النظام على القرص
+Comment=Lancer l’installateur graphique Calamares
+Comment[en]=Start the Calamares graphical installer
+Comment[ar]=تشغيل برنامج التثبيت الرسومي كالاماريس
+Exec=/usr/bin/toubkal-installer
+Icon=calamares
+Terminal=false
+Categories=System;Settings;PackageManager;
+Keywords=installation;installateur;calamares;disque;install;تثبيت;
+StartupNotify=true

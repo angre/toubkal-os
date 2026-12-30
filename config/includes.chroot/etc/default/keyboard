@@ -1,0 +1,5 @@
+XKBMODEL="pc105"
+XKBLAYOUT="fr,ara,us"
+XKBVARIANT=",,"
+XKBOPTIONS="grp:alt_shift_toggle,grp_led:scroll"
+BACKSPACE="guess"

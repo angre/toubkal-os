@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+# Ne rien lancer automatiquement dans une session live ordinaire.
+if grep -qw toubkal-install /proc/cmdline; then
+    # Laisser Xfce, les polices et le gestionnaire de fenêtres finir de démarrer.
+    sleep 8
+    exec /usr/bin/toubkal-installer
+fi
+exit 0

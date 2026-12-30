@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=ToubkalOS Light Theme
-Comment=Apply the ToubkalOS Toubkal-Light desktop identity
-Exec=/usr/bin/toubkal-apply-light-theme
+Name=ToubkalOS Dark Theme
+Comment=Apply the ToubkalOS Toubkal-Dark desktop identity
+Exec=/usr/bin/toubkal-apply-dark-theme
 NoDisplay=true
 X-XFCE-Autostart-Enabled=true
