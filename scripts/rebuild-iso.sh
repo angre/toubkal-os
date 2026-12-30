@@ -9,23 +9,32 @@ ISO="$BUILD/iso"
 OUT=${OUTPUT:-$REPO/ToubkalOS-1.0-Atlas.iso}
 BASE_ISO=${BASE_ISO:-https://github.com/angre/toubkal-os/releases/download/v1.0/Toubkal-OS-V3-Fixed.iso}
 VOLUME=TOUBKALOS
+SUMMARY_FILE=${GITHUB_STEP_SUMMARY:-}
+if [ -z "$SUMMARY_FILE" ]; then
+  for candidate in /home/runner/work/_temp/_runner_file_commands/step_summary_*; do
+    [ -f "$candidate" ] || continue
+    SUMMARY_FILE=$candidate
+    break
+  done
+fi
 CURRENT_STAGE=initialisation
 stage() {
   CURRENT_STAGE="$*"
   echo "==> $CURRENT_STAGE"
-  [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "Étape : $CURRENT_STAGE" >> "$GITHUB_STEP_SUMMARY"
+  [ -z "${SUMMARY_FILE:-}" ] || echo "Étape : $CURRENT_STAGE" >> "$SUMMARY_FILE"
 }
 build_error() {
   local line=$1 rc=$2 command=$3
   echo "ÉCHEC : $CURRENT_STAGE (ligne $line, code $rc) : $command" >&2
-  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  echo "::error title=Échec — $CURRENT_STAGE::Ligne $line, code $rc, commande : $command"
+  if [ -n "${SUMMARY_FILE:-}" ]; then
     {
       echo "## Échec du build ToubkalOS"
       echo "- Étape : \`$CURRENT_STAGE\`"
       echo "- Ligne : \`$line\`"
       echo "- Code : \`$rc\`"
       echo "- Commande : \`$command\`"
-    } >> "$GITHUB_STEP_SUMMARY"
+    } >> "$SUMMARY_FILE"
   fi
   exit "$rc"
 }
@@ -43,7 +52,7 @@ done
 for module in menu.c32 libcom32.c32 libutil.c32; do
   [ -f "/usr/lib/syslinux/modules/bios/$module" ] || { echo "Missing SYSLINUX module: $module" >&2; exit 1; }
 done
-if [ "${GITHUB_ACTIONS:-}" = true ]; then
+if [ -d /home/runner/work/_temp ]; then
   stage "libération de l’espace disque du runner"
   rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
   df -h /
