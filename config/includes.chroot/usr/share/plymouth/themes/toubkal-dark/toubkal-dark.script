@@ -30,7 +30,7 @@ fun refresh_callback () {
     fade = tick / 60;
     if (fade > 1) fade = 1;
     logo_sprite.SetOpacity(fade * (0.85 + 0.15 * Math.Sin(tick / 30)));
-    logo_sprite.SetY(logo_base_y + 6 * Math.Sin(tick / 45));
+    logo_sprite.SetPosition(logo_x, logo_base_y + 6 * Math.Sin(tick / 45), 2);
     # Titre : apparition progressive après le logo
     title_fade = (tick - 40) / 80;
     if (title_fade < 0) title_fade = 0;
