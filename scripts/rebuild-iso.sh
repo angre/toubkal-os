@@ -289,6 +289,12 @@ grep -q 'toubkal-apply-dark-theme' "$ROOTFS/etc/xdg/autostart/toubkal-atlas.desk
 grep -q '^WebBrowser=firefox$' "$ROOTFS/etc/xdg/xfce4/helpers.rc" || { echo "Firefox is not the default web helper" >&2; exit 1; }
 grep -q '^ *- unpackfs$' "$ROOTFS/etc/calamares/settings.conf" || { echo "Calamares unpackfs job missing" >&2; exit 1; }
 grep -q '^ *- bootloader$' "$ROOTFS/etc/calamares/settings.conf" || { echo "Calamares bootloader job missing" >&2; exit 1; }
+# Insyde : exécuter le fallback EFI juste après l'installation du bootloader.
+if ! grep -q 'shellprocess@efi_fallback' "$ROOTFS/etc/calamares/settings.conf"; then
+  sed -i '/^ *- bootloader$/a\    - shellprocess@efi_fallback' "$ROOTFS/etc/calamares/settings.conf"
+fi
+grep -q 'shellprocess@efi_fallback' "$ROOTFS/etc/calamares/settings.conf" || { echo "EFI fallback job not registered" >&2; exit 1; }
+[ -f "$ROOTFS/etc/calamares/modules/shellprocess_efi_fallback.conf" ] || { echo "EFI fallback module missing" >&2; exit 1; }
 [ -f "$ROOTFS/etc/calamares/modules/unpackfs.conf" ] || { echo "Calamares unpackfs.conf missing" >&2; exit 1; }
 
 # Give Calamares a ToubkalOS identity instead of its generic branding.
